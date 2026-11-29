@@ -81,31 +81,6 @@ function wireToolboxDelegation(bar) {
   });
 }
 
-function flattenSidebarSeams() {
-  const sidebar = document.querySelector("sidebar-main");
-  if (!sidebar || !sidebar.shadowRoot) {
-    setTimeout(flattenSidebarSeams, 500);
-    return;
-  }
-  if (sidebar.shadowRoot.querySelector("style[data-panel-unity]")) return;
-  const style = document.createElement("style");
-  style.setAttribute("data-panel-unity", "");
-  style.textContent = `
-    #sidebar-tools-and-extensions-splitter {
-      background-image: none !important;
-      border: none !important;
-      box-shadow: none !important;
-    }
-    :host(:not([expanded])) .buttons-wrapper {
-      --glass-control: transparent !important;
-      --glass-edge: transparent !important;
-      --glass-control-rim: transparent !important;
-      --glass-contact: transparent !important;
-    }
-  `;
-  sidebar.shadowRoot.appendChild(style);
-}
-
 var AddAddonbar = {
   /**
    * Initializes the addonbar and injects required CSS and UI elements.
@@ -354,7 +329,6 @@ document.addEventListener("DOMContentLoaded", () => AddAddonbar.init(), false);
 setTimeout(function () {
   AddAddonbar.init();
 }, 2000);
-setTimeout(flattenSidebarSeams, 1000);
 
 /**
  * NOTE: The previous version of this script re-fetched Firefox's own

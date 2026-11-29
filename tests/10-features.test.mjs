@@ -353,13 +353,22 @@ test("vertical tabs meet the top bar with squared viewport corners", () => {
   }
 });
 
-test("native vertical-tabs tools/extensions overflow is forced to the chevron group", () => {
+test("native vertical-tabs launcher stays collapsed with overflow-only tools", () => {
   assert.ok(fs.existsSync(`${REPO}/JS/sidebarMainOverflow.uc.mjs`));
   const script = fs.readFileSync(`${REPO}/JS/sidebarMainOverflow.uc.mjs`, "utf8");
   assert.match(script, /\.tools-and-extensions:not\(\.overflow-button\)\s*\{[^}]*display:\s*none/);
-  assert.match(script, /overflow-button/);
+  assert.match(script, /#sidebar-tools-and-extensions-splitter\s*\{[^}]*display:\s*none/);
+  assert.match(script, /querySelector\("sidebar-main"\)/);
+  assert.match(script, /launcherExpanded\s*=\s*false/);
+  assert.match(script, /shouldShowOverflowButton\s*=\s*true/);
+  assert.match(script, /createCopyButton/);
+  assert.match(script, /\.more-tools-button\s*\{[^}]*background:\s*transparent/);
   const vt = fs.readFileSync(`${REPO}/CSS/chrome/vertical-tabs.css`, "utf8");
-  assert.match(vt, /#sidebar-main::part\(overflow-button\)/);
+  assert.match(vt, /sidebar-main::part\(overflow-button\)/);
+  assert.match(vt, /sidebar-main \.actions-list > moz-button/);
+  assert.doesNotMatch(vt, /#sidebar-main/);
+  const colors = fs.readFileSync(`${REPO}/CSS/chrome/colors.css`, "utf8");
+  assert.match(colors, /\.more-tools-button\s*\{[^}]*background-color:\s*transparent/);
 });
 
 test("second sidebar button rhythm matches native vertical tabs pitch", () => {

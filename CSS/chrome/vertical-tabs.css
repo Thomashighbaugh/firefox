@@ -82,17 +82,17 @@
 }
 
 @media -moz-pref("sidebar.revamp") {
-  #sidebar-main,
+  sidebar-main,
   #sidebar-box {
     background-color: var(--firefoxcss-main-bg-color) !important;
   }
 
   /* Tools/extensions overflow group should blend with the vertical tabs bar */
-  #sidebar-main::part(overflow-button) {
+  sidebar-main::part(overflow-button) {
     background: transparent !important;
   }
 
-  #sidebar-main::part(overflow-button) > * {
+  sidebar-main::part(overflow-button) > * {
     background: transparent !important;
   }
 
@@ -119,7 +119,7 @@
      — bg changes, border becomes white, icon scales up.
      These are <moz-button> custom elements with shadow DOM, so we use
      ::part(button) for the background/border and CSS vars for the icon. */
-  #sidebar-main .actions-list > moz-button {
+  sidebar-main .actions-list > moz-button {
     /* Resting: smaller icon (matches .toolbarbutton-icon resting padding) */
     --icon-size-default: calc(var(--toolbarbutton-icon-size) - 4px);
 

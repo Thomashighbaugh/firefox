@@ -42,7 +42,7 @@
 }
 
 /* Vertical tabs + second sidebar: continuous gradient + texture */
-#sidebar-main,
+sidebar-main,
 #sb2-main,
 #vertical-tabs {
   background-color: var(--firefoxcss-main-bg-color) !important;
@@ -100,9 +100,10 @@
   background-color: var(--firefoxcss-main-bg-color) !important;
 }
 
-/* More tools button background */
+/* More tools button host stays transparent; its icon face carries the
+   same custom glass styling as the vertical-tab New Tab button. */
 .more-tools-button {
-  background-color: var(--firefoxcss-main-bg-color) !important;
+  background-color: transparent !important;
 }
 
 /* Tab favicons background removed */

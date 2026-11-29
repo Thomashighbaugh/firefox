@@ -17,9 +17,9 @@ export class CustomizeModePatcher {
     return (
       moduleSource
         .replaceAll("CustomizableUI.getPlaceForItem", "getPlaceForItem")
-        .replace(/([^/])(CustomizableUI)(\.)/gm, "$1window.$2$3")
+        .replace(/([^/])(CustomizableUI)(\.)/gm, "$1globalThis.window.$2$3")
         .replace(
-          "window.CustomizableUI.removeListener",
+          "globalThis.window.CustomizableUI.removeListener",
           "CustomizableUI.removeListener",
         ) + getPlaceForItem.toString()
     );

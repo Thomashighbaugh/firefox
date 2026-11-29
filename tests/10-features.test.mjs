@@ -399,6 +399,30 @@ test("second-sidebar settings migrate the legacy padding default once", () => {
   );
 });
 
+test("customize mode patch avoids the local window TDZ", () => {
+  const paths = [
+    "resources/second-sidebar/patchers/customize_mode_patcher.mjs",
+    "resources/second-sidebar/customize_mode_patcher.mjs",
+  ];
+  for (const path of paths) {
+    const src = fs.readFileSync(`${REPO}/${path}`, "utf8");
+    assert.match(src, /globalThis\.window\.CustomizableUI/);
+    assert.doesNotMatch(src, /\$1window\.\$2\$3/);
+  }
+  const active = fs.readFileSync(`${REPO}/${paths[0]}`, "utf8");
+  assert.match(active, /moz-src:\/\/\/browser\/components\/customizableui\/CustomizeMode\.sys\.mjs/);
+});
+
+test("blank tab loading surface matches the custom Home page", () => {
+  const colors = fs.readFileSync(`${REPO}/CSS/chrome/colors.css`, "utf8");
+  assert.match(colors, /\.browserContainer\s*\{[^}]*background-color:\s*var\(--firefoxcss-about-page-bg\)/);
+  assert.match(colors, /#tabbrowser-tabpanels\s*\{[^}]*var\(--firefoxcss-about-page-bg\)/);
+  const newtab = fs.readFileSync(`${REPO}/CSS/content/new-tab.css`, "utf8");
+  assert.match(newtab, /@-moz-document url\("about:blank"\)\s*\{[^}]*background-color:\s*var\(--firefoxcss-about-page-bg\)/);
+  const home = fs.readFileSync(`${REPO}/resources/home/home.css`, "utf8");
+  assert.match(home, /--home-bg:\s*var\(--firefoxcss-about-page-bg/);
+});
+
 test("tab-group colour fan removed entirely", () => {
   const ua = fs.readFileSync(`${REPO}/JS/uiAnimations.uc.js`, "utf8");
   const css = fs.readFileSync(`${REPO}/CSS/chrome/animations.css`, "utf8");

@@ -32,6 +32,8 @@
   --content-area-start-radius: 0 !important;
   border-start-start-radius: 0 !important;
   border-start-end-radius: 0 !important;
+  background-color: var(--firefoxcss-about-page-bg) !important;
+  background-image: none !important;
 }
 
 #tabbrowser-tabbox[sidebar-shown] .browserSidebarContainer,
@@ -120,11 +122,11 @@ sidebar-main,
   }
 }
 
-/* Avoids bright flash */
+/* Avoids bright flash: match the custom Home page's loading surface. */
 #tabbrowser-tabpanels {
   background-color: var(
     --uc-light-bkgnd-color,
-    var(--firefoxcss-bright-flash-color)
+    var(--firefoxcss-about-page-bg)
   ) !important;
 }
 

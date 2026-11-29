@@ -636,3 +636,12 @@ url("about:newtab") {
   }
 }
 
+/* Blank/loading tabs use the custom Home page's exact surface. */
+@-moz-document url("about:blank") {
+  html,
+  body {
+    background-color: var(--firefoxcss-about-page-bg) !important;
+    background-image: none !important;
+  }
+}
+

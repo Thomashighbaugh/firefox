@@ -1,4 +1,4 @@
-# AGENTS.md - Vaporfox Boson Firefox Theme
+# AGENTS.md - Vaporfox Firefox Theme
 
 **Generated:** 2026-01-24 11:19:00  
 **Refreshed:** 2026-07-28 (refresh --full)  

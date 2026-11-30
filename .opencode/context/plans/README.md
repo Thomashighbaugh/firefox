@@ -1,4 +1,4 @@
-# Plans — Higgs Boson theme → Linux Firefox fork
+# Plans — Vaporfox Boson theme → Linux Firefox fork
 
 Durable plan/backlog for turning this repo from a NixOS profile overlay into a **Linux-only Firefox
 fork with a Gjoa-style 3-lane dev loop**. Research that feeds these plans lives in
@@ -42,6 +42,6 @@ All in `../research/firefox-fork-embedding/`:
 | 2026-10-12 | Target = **Linux-only executable** (no macOS/Windows ambition) | accepted |
 | 2026-10-12 | Adopt **Gjoa-style 3 lanes** (Lane 1 chrome JS/CSS ~1 s · Lane 2 `.sys.mjs`/patch ~30 s · Lane 3 C++/Rust full) | accepted |
 | 2026-10-12 | Distribution model changes from "repo is part of my NixOS config" to "one bound executable" | accepted |
-| 2026-10-12 | **Retire "Higgs Boson" branding** | open — name TBD (§00.3) |
+| 2026-10-12 | **Retire "Vaporfox Boson" branding** | open — name TBD (§00.3) |
 | 2026-10-12 | Choose a **Beagle alternative** (typed, hot-reloadable) | open — spike TBD (§00.4) |
 | 2026-10-12 | Pref namespace + hotkey system for components | open — matrix TBD (§00.5) |

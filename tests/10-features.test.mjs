@@ -251,7 +251,7 @@ test("drop-to-split is behind the userchrome.dropToSplit.enabled pref", () => {
 const scs = fs.readFileSync(`${REPO}/JS/shortcutCheatsheet.uc.js`, "utf8");
 
 test("shortcut cheatsheet exposes a registry and enumerates XUL keys", () => {
-  assert.match(scs, /window\.HiggsShortcuts\s*=/);
+  assert.match(scs, /window\.VaporfoxShortcuts\s*=/);
   assert.match(scs, /register\(entry\)/);
   assert.match(scs, /querySelectorAll\("keyset key"\)/);
 });
@@ -265,7 +265,7 @@ test("shortcut cheatsheet includes second-sidebar bindings from prefs", () => {
 
 test("shortcut cheatsheet adds a toolbar button and a searchable panel", () => {
   assert.match(scs, /CustomizableUI\.createWidget/);
-  assert.match(scs, /higgs-shortcut-cheatsheet-panel/);
+  assert.match(scs, /Vaporfox-shortcut-cheatsheet-panel/);
   assert.match(scs, /addEventListener\("input", renderList\)/);
   assert.match(scs, /openPopup/);
 });

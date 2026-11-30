@@ -1,5 +1,5 @@
 ---
-title: "Fork roadmap — Gjoa-style 3-lane Higgs fork"
+title: "Fork roadmap — Gjoa-style 3-lane Vaporfox fork"
 type: plan
 tags: [fork, roadmap, lanes, branding, beagle, prefs, hotkeys]
 created: 2026-10-12
@@ -21,31 +21,31 @@ with a dev loop that never recompiles Gecko for chrome work. Reference model:
 
 | Lane | Scope | Loop | Cost |
 | ---- | ----- | ---- | ---- |
-| **1** | chrome JS + CSS (the theme's `JS/*.uc.js`, `CSS/*`) | `higgs sync` + `higgs hotreload` | **~1 s, no rebuild** |
-| **2** | `.sys.mjs` overlay / patch / branding / prefs | `higgs build` (= `mach build faster`) | ~30 s |
+| **1** | chrome JS + CSS (the theme's `JS/*.uc.js`, `CSS/*`) | `Vaporfox sync` + `Vaporfox hotreload` | **~1 s, no rebuild** |
+| **2** | `.sys.mjs` overlay / patch / branding / prefs | `Vaporfox build` (= `mach build faster`) | ~30 s |
 | **3** | C++/Rust / version bump / configure | full `mach`/`nix` build | 30–60 min |
 
 Rule (from Gjoa): *"choose the cheapest lane that owns the behaviour — ask 'can this be chrome JS?'
 before any source patch."* Release is **not a lane** — it is CI-built on a tag.
 
-**Lane 1 mechanism (recap):** a tiny `HiggsLoader.sys.mjs` baked once into `omni.ja` (Lane 2) reads
-`<install_root>/higgs-dev/` (symlinked to `dist/chrome/`) and injects scripts/CSS; production falls
-back to `chrome://higgs/content/`. See file 13 for the loader sketch + `bin/higgs` CLI.
+**Lane 1 mechanism (recap):** a tiny `VaporfoxLoader.sys.mjs` baked once into `omni.ja` (Lane 2) reads
+`<install_root>/Vaporfox-dev/` (symlinked to `dist/chrome/`) and injects scripts/CSS; production falls
+back to `chrome://Vaporfox/content/`. See file 13 for the loader sketch + `bin/Vaporfox` CLI.
 
-## 00.3 Open decision — Branding (retire "Higgs Boson")
+## 00.3 Open decision — Branding (retire "Vaporfox Boson")
 
 The fork needs its own identity (Gjoa has `gjoa.json` + `configs/branding/` + `browser/branding/<name>/`).
 
 To decide:
-- **Name** (retire "Higgs Boson" — too long, and "Higgs" alone collides with the physics joke). Criteria:
+- **Name** (retire "Vaporfox Boson" — too long, and "Vaporfox" alone collides with the physics joke). Criteria:
   short (≤ 8 chars), pronounceable, no existing browser collision, nameable `appId`/`binaryName`.
-- **Files to create:** `higgs.json` (rename `name/binaryName/appId/vendor/displayVersion/branding/urls`
+- **Files to create:** `Vaporfox.json` (rename `name/binaryName/appId/vendor/displayVersion/branding/urls`
   — mirror `gjoa.json`), `configs/branding/<name>/{content,branding.nsi,icons}`, and
   `browser/branding/<name>/` (via `--with-branding`).
 - **Retire:** the current `AGENTS.md` title, `resources/icons/firefox*.svg` branding, `.documentation`
   references, NixOS `firefox.nix` comments.
 
-Deliverable: a 1-page branding spec + the `higgs.json` skeleton.
+Deliverable: a 1-page branding spec + the `Vaporfox.json` skeleton.
 
 ## 00.4 Open decision — Language (a Beagle alternative)
 
@@ -95,8 +95,8 @@ Every component needs an `about:config` toggle and a rebindable hotkey. Namespac
 Deliverable: a `userchrome.*` pref schema + a `Shortcuts` registry design (one place that owns all
 bindings, so the task-7 cheat-sheet can enumerate them).
 
-**Status 2026-10-24:** the registry shipped with Task 7 — `window.HiggsShortcuts` +
-`window.HiggsShortcutsQueue` in `JS/shortcutCheatsheet.uc.js`. It is a runtime registry layered over
+**Status 2026-10-24:** the registry shipped with Task 7 — `window.VaporfoxShortcuts` +
+`window.VaporfoxShortcutsQueue` in `JS/shortcutCheatsheet.uc.js`. It is a runtime registry layered over
 the live DOM (`<keyset><key>`) and the second-sidebar JSON prefs rather than a declarative manifest;
 components with no XUL key call `register({id,name,keys,category,invoke})`. The cheat-sheet prefs
 (`userchrome.shortcuts.button`, `userchrome.shortcuts.hotkey`) are live.
@@ -106,7 +106,7 @@ components with no XUL key call `register({id,name,keys,category,invoke})`. The 
 1. **Finish the theme itself** (task backlog — §01), still on the current overlay. Refactors/features
    are cheaper to iterate before the fork exists.
 2. Decide **branding + language** (§00.3/§00.4) with spikes.
-3. Stand up the fork skeleton: `higgs.json`, `src/` overlay, 2 loader patches, `bin/higgs` CLI,
+3. Stand up the fork skeleton: `Vaporfox.json`, `src/` overlay, 2 loader patches, `bin/Vaporfox` CLI,
    one bake build → **Lane 1 live**.
 4. Migrate the theme into the overlay (chrome CSS `%include`, components, prefs) — Lane 2.
 5. Wire CI release (tag → build → AppImage/deb/rpm).

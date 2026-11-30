@@ -1,5 +1,5 @@
 ---
-title: "Higgs Boson — Architecture Analysis"
+title: "Vaporfox Boson — Architecture Analysis"
 type: entity
 tags: [firefox-theme, architecture, analysis, entry-points, data-flow]
 created: 2026-07-19
@@ -7,7 +7,7 @@ updated: 2026-07-28
 status: active
 ---
 
-# Architecture Analysis: Higgs Boson Firefox Theme
+# Architecture Analysis: Vaporfox Boson Firefox Theme
 
 > **Refresh 2026-07-28**: `@import` counts corrected (18, not 15); 3 new `.uc.js` scripts documented; 2 `.sys.mjs` background loaders added; second-sidebar relocated from `JS/second_sidebar/` to `resources/second-sidebar/` with chrome:// URI scheme; 14 new XUL components; CSS variables expanded.
 

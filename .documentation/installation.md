@@ -1,6 +1,6 @@
 # Installation Guide
 
-Complete guide for installing and setting up the Higgs Boson Firefox Theme.
+Complete guide for installing and setting up the Vaporfox Boson Firefox Theme.
 
 ## Prerequisites
 

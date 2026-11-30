@@ -530,7 +530,7 @@ Targeted by: JS/tabGroupFolderToggle.uc.js and JS/tabGroupColorPicker.uc.js
 Description: The heavy tab-group folder/group styling lives in
 JS/tabGroupFolderToggle.uc.js as an injected AGENT_SHEET. This block
 only overrides the custom property values that depend on the current
-Higgs Boson theme so future variable definition changes are picked up
+Vaporfox Boson theme so future variable definition changes are picked up
 without editing the embedded CSS.
 =====================================================================*/
 

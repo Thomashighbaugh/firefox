@@ -1,5 +1,5 @@
 ---
-title: "Embedding the Higgs Boson theme + userChrome.js into a Firefox fork"
+title: "Embedding the Vaporfox Boson theme + userChrome.js into a Firefox fork"
 type: research
 tags: [firefox-fork, build-system, userchrome, autoconfig, artifact-build, theming, jar-mn, omnijar, mozconfig, prefs, packaging]
 created: 2026-10-11
@@ -29,7 +29,7 @@ part can be read alone.
 | 10 | [10-forks-catalogue.md](10-forks-catalogue.md) | **exhaustive fork catalogue** — mainline Gecko (active), Goanna/UXP, mobile/GeckoView, discontinued, config-only; base-choice matrix |
 | 11 | [11-userchrome-ecosystem.md](11-userchrome-ecosystem.md) | the 97-repo `Thomashighbaugh/firefox-modification` stars list, categorised (userChrome themes, `.uc.js` collections, tooling, forks) with relevance to this theme |
 | 12 | [12-special-attention.md](12-special-attention.md) | **SPECIAL ATTENTION** — Midori's patch system (and how to embed the scripts into it), Palefox (loader attack-surface), Gjoa (build lanes), Hilal (Rust patch manager + Android); Linux-only distribution plan |
-| 13 | [13-lane1-dev-loop.md](13-lane1-dev-loop.md) | **implementing Lane 1** — what Gjoa's `sync`/`hotreload` actually does, and the concrete Higgs equivalent (loader, 2 patches, `bin/higgs` CLI, dev loop, limits, security, effort) |
+| 13 | [13-lane1-dev-loop.md](13-lane1-dev-loop.md) | **implementing Lane 1** — what Gjoa's `sync`/`hotreload` actually does, and the concrete Vaporfox equivalent (loader, 2 patches, `bin/Vaporfox` CLI, dev loop, limits, security, effort) |
 
 ## TL;DR
 
@@ -61,7 +61,7 @@ via `extraPrefsFiles`, and the profile `chrome/` is symlinked to this repo.
 ## Recommendation
 
 - **Personal / ship-nothing:** stay on path A (current NixOS overlay). Cost: the `!important` layer.
-- **Distributable fork:** path B with artifact builds — additive `higgs-theme.css` + one-line
+- **Distributable fork:** path B with artifact builds — additive `Vaporfox-theme.css` + one-line
   `@import` in `browser.css`, patch the target `about:*` sheets in place, port/vendor the JS,
   prefs into `firefox.js`. See §01/§02/§03/§04.
 

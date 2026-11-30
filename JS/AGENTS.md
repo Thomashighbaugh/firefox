@@ -12,7 +12,7 @@ Standalone UserChrome.js scripts loaded by fx-autoconfig. Each script is self-co
 | **UI Components** | `extendedStatusbar.uc.js` | Customizable statusbar with link preview |
 | | `restart_button.uc.js` | Restart button in toolbar (left-click: normal, middle-click: clear cache) |
 | | `restart_item_in_menu.uc.js` | Restart item in menu |
-| | `shortcutCheatsheet.uc.js` | Searchable list of all active shortcuts (toolbar button, `Ctrl+Alt+K`); exposes `window.HiggsShortcuts` registry |
+| | `shortcutCheatsheet.uc.js` | Searchable list of all active shortcuts (toolbar button, `Ctrl+Alt+K`); exposes `window.VaporfoxShortcuts` registry |
 | **Tab Management** | `openLinkInUnloadedTab.uc.js` | Open links without loading |
 | | `allTabsMenuExpansionPack.uc.js` | Reverse all-tabs order + mark pending/pinned/container rows (eval-free FF157 rewrite) |
 | | `dropToSplit.uc.js` | Drag a tab to the left/right content edge to split it with the current tab (`gBrowser.addTabSplitView`); pref `userchrome.dropToSplit.enabled` |

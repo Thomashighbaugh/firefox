@@ -1,5 +1,5 @@
 ---
-title: "Higgs Boson — Codebase Map"
+title: "Vaporfox Boson — Codebase Map"
 type: entity
 tags: [firefox-theme, architecture, codebase-map, structure]
 created: 2026-07-19
@@ -7,7 +7,7 @@ updated: 2026-07-28
 status: active
 ---
 
-# Higgs Boson Firefox Theme — Codebase Map
+# Vaporfox Boson Firefox Theme — Codebase Map
 
 > **Refresh 2026-07-28**: second-sidebar relocated from `JS/second_sidebar/` to `resources/second-sidebar/` with chrome:// URI scheme. File counts refreshed. `userChrome.css` and `userContent.css` are git-tracked symlinks.
 

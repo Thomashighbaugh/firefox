@@ -175,9 +175,9 @@ Users can set per-domain preferences and keymaps — a feature that requires dee
 
 ---
 
-## Comparison with Higgs Boson Theme
+## Comparison with Vaporfox Boson Theme
 
-| Aspect | Glide Browser | Higgs Boson (this project) |
+| Aspect | Glide Browser | Vaporfox Boson (this project) |
 |--------|--------------|---------------------------|
 | **Approach** | Full Firefox fork | UserChrome.js + CSS overlay |
 | **Build system** | Nix flake, mach, TypeScript toolchain | No build system |
@@ -189,11 +189,11 @@ Users can set per-domain preferences and keymaps — a feature that requires dee
 | **Installation** | Standalone browser binary | Chrome profile overlay |
 | **Language** | 87% TypeScript | CSS + JS (ES modules) |
 
-Glide represents the "deep fork" approach to Firefox customization, while Higgs Boson takes the "overlay" approach. Both share similar interests in custom browser UI, but at fundamentally different levels of the stack.
+Glide represents the "deep fork" approach to Firefox customization, while Vaporfox Boson takes the "overlay" approach. Both share similar interests in custom browser UI, but at fundamentally different levels of the stack.
 
 ---
 
-## Key Insights for Higgs Boson Development
+## Key Insights for Vaporfox Boson Development
 
 1. **Glide's actor system** shows how a Firefox fork handles content↔chrome IPC — relevant for understanding how our JS scripts might interact with Fission content processes.
 2. **TypeScript in Firefox chrome** is proven viable via `ts-blank-space` — something that could be adopted for the second sidebar module.

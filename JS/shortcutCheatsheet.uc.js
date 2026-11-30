@@ -11,11 +11,11 @@
 //      user-remapped key is picked up automatically from the live DOM;
 //   2. second-sidebar shortcuts, which are stored in its JSON prefs rather than
 //      in <key> elements;
-//   3. entries registered through window.HiggsShortcuts.register() for actions
+//   3. entries registered through window.VaporfoxShortcuts.register() for actions
 //      that have no XUL key.
 //
 // Components that run before this script may push descriptors onto
-// window.HiggsShortcutsQueue; they are drained at startup.
+// window.VaporfoxShortcutsQueue; they are drained at startup.
 
 (function () {
   "use strict";
@@ -24,10 +24,10 @@
 
   const PREF_ENABLED = "userchrome.shortcuts.button";
   const PREF_HOTKEY = "userchrome.shortcuts.hotkey";
-  const WIDGET_ID = "higgs-shortcut-cheatsheet";
-  const PANEL_ID = "higgs-shortcut-cheatsheet-panel";
-  const KEY_ID = "higgs-shortcut-cheatsheet-key";
-  const SEARCH_ID = "higgs-shortcut-cheatsheet-search";
+  const WIDGET_ID = "Vaporfox-shortcut-cheatsheet";
+  const PANEL_ID = "Vaporfox-shortcut-cheatsheet-panel";
+  const KEY_ID = "Vaporfox-shortcut-cheatsheet-key";
+  const SEARCH_ID = "Vaporfox-shortcut-cheatsheet-search";
   const XHTML_NS = "http://www.w3.org/1999/xhtml";
   const DEFAULT_HOTKEY = "Ctrl+Alt+K";
 
@@ -139,7 +139,7 @@
   /* ------------------------------- naming ---------------------------------- */
 
   const KEY_OVERRIDES = {
-    "higgs-shortcut-cheatsheet-key": {
+    "Vaporfox-shortcut-cheatsheet-key": {
       name: "Open shortcut cheat-sheet",
       category: "Interface",
     },
@@ -365,7 +365,7 @@
   async function buildEntries() {
     // Components may have queued descriptors before the registry loaded, or at
     // any point after; drain them on every rebuild.
-    for (const entry of window.HiggsShortcutsQueue?.splice(0) || []) {
+    for (const entry of window.VaporfoxShortcutsQueue?.splice(0) || []) {
       if (entry?.id) registry.set(entry.id, entry);
     }
     const commandLabels = await resolveCommandLabels();
@@ -482,15 +482,15 @@
       if (!matchesQuery(entry, query)) continue;
       if (entry.category !== lastCategory) {
         lastCategory = entry.category;
-        const header = makeLabel(entry.category, "higgs-shortcut-category");
+        const header = makeLabel(entry.category, "Vaporfox-shortcut-category");
         listBox.appendChild(header);
       }
       const row = document.createXULElement("hbox");
-      row.className = "higgs-shortcut-row";
+      row.className = "Vaporfox-shortcut-row";
       row.setAttribute("tabindex", "0");
       row.setAttribute("role", "button");
-      row.appendChild(makeLabel(entry.name, "higgs-shortcut-name"));
-      row.appendChild(makeLabel(entry.keys || "—", "higgs-shortcut-keys"));
+      row.appendChild(makeLabel(entry.name, "Vaporfox-shortcut-name"));
+      row.appendChild(makeLabel(entry.keys || "—", "Vaporfox-shortcut-keys"));
       row.addEventListener("click", () => invokeEntry(entry));
       row.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -541,7 +541,7 @@
     panel.setAttribute("noautofocus", "false");
 
     const body = document.createXULElement("vbox");
-    body.className = "higgs-shortcut-body";
+    body.className = "Vaporfox-shortcut-body";
 
     searchInput = document.createElementNS(XHTML_NS, "input");
     searchInput.id = SEARCH_ID;
@@ -549,24 +549,24 @@
     searchInput.setAttribute("placeholder", "Search shortcuts…");
     searchInput.setAttribute("autocomplete", "off");
     searchInput.setAttribute("spellcheck", "false");
-    searchInput.className = "higgs-shortcut-search";
+    searchInput.className = "Vaporfox-shortcut-search";
     searchInput.addEventListener("input", renderList);
 
     const scroll = document.createXULElement("scrollbox");
-    scroll.className = "higgs-shortcut-scroll";
+    scroll.className = "Vaporfox-shortcut-scroll";
     scroll.setAttribute("flex", "1");
     scroll.setAttribute("orient", "vertical");
 
     listBox = document.createXULElement("vbox");
-    listBox.className = "higgs-shortcut-list";
+    listBox.className = "Vaporfox-shortcut-list";
     scroll.appendChild(listBox);
 
-    emptyLabel = makeLabel("No matching shortcuts", "higgs-shortcut-empty");
+    emptyLabel = makeLabel("No matching shortcuts", "Vaporfox-shortcut-empty");
     emptyLabel.hidden = true;
 
     const footer = document.createXULElement("hbox");
-    footer.className = "higgs-shortcut-footer";
-    countLabel = makeLabel("", "higgs-shortcut-count");
+    footer.className = "Vaporfox-shortcut-footer";
+    countLabel = makeLabel("", "Vaporfox-shortcut-count");
     footer.appendChild(countLabel);
 
     body.appendChild(searchInput);
@@ -627,7 +627,7 @@
         tooltiptext: "Shortcut cheat-sheet",
         onCreated: (node) => {
           widgetNode = node;
-          node.classList.add("higgs-shortcut-button");
+          node.classList.add("Vaporfox-shortcut-button");
         },
         onClick: () => togglePanel(widgetNode || document.getElementById(WIDGET_ID)),
       });
@@ -756,8 +756,8 @@
   };
 
   // Public registry. Components without a XUL <key> call register(); components
-  // that load before this script can push onto window.HiggsShortcutsQueue.
-  window.HiggsShortcuts = {
+  // that load before this script can push onto window.VaporfoxShortcutsQueue.
+  window.VaporfoxShortcuts = {
     register(entry) {
       if (!entry?.id) return;
       registry.set(entry.id, entry);
@@ -781,10 +781,10 @@
       return KEY_ID;
     },
   };
-  window.HiggsShortcutsQueue = window.HiggsShortcutsQueue || [];
+  window.VaporfoxShortcutsQueue = window.VaporfoxShortcutsQueue || [];
 
   const start = () => {
-    for (const entry of window.HiggsShortcutsQueue.splice(0)) {
+    for (const entry of window.VaporfoxShortcutsQueue.splice(0)) {
       if (entry?.id) registry.set(entry.id, entry);
     }
     init();
@@ -819,7 +819,7 @@
       panel?.remove();
       removeWidget();
       hotkeyEl?.remove();
-      delete window.HiggsShortcuts;
+      delete window.VaporfoxShortcuts;
     },
     { once: true },
   );

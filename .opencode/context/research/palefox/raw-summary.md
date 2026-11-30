@@ -16,7 +16,7 @@
 ## Key Takeaways
 
 1. **Superseded by Gjoa** — Palefox v0.43.0 is final. Development moved to a Firefox source fork.
-2. **TypeScript → .uc.js** — Uses Bun build pipeline to compile TypeScript into userChrome.js scripts. Higgs Boson could adopt this approach.
+2. **TypeScript → .uc.js** — Uses Bun build pipeline to compile TypeScript into userChrome.js scripts. Vaporfox Boson could adopt this approach.
 3. **Factory pattern** — Clean INTERFACE/IMPLEMENTATION split for complex modules.
 4. **Firefox adapter layer** — `src/firefox/` abstracts raw chrome globals behind typed wrappers.
 5. **Custom palette** — `--pfx-*` variables shield against Firefox's GTK transparency bugs on Linux.

@@ -27,7 +27,7 @@ profile overlay. Read alongside [07](07-fork-case-studies.md) and [10](10-forks-
 
 | Want | Do |
 | ---- | -- |
-| **Add new code** | put it at the mirrored path, e.g. `src/browser/components/higgs-sidebar/` |
+| **Add new code** | put it at the mirrored path, e.g. `src/browser/components/Vaporfox-sidebar/` |
 | **Modify upstream** | put `<filename>.patch` next to a mirror, e.g. `src/browser/components/moz-build.patch` |
 
 Patches are plain `git diff` with `a/`/`b/` prefixes. `scripts/recalculate-patches.sh` regenerates
@@ -93,14 +93,14 @@ observer cases), with per-file patches like `src/browser/actors/ContextMenuChild
 
 | This theme | Midori destination |
 | ---------- | ------------------ |
-| `CSS/chrome/*` + `CSS/common/*` | `src/browser/themes/custom/shared/higgs.inc.css` (+ `custom/linux/linux.inc.css`) |
+| `CSS/chrome/*` + `CSS/common/*` | `src/browser/themes/custom/shared/Vaporfox.inc.css` (+ `custom/linux/linux.inc.css`) |
 | `CSS/userChrome.uc.css` | becomes the `%include` line in `browser.css` (via a `browser-css.patch`) |
-| `CSS/content/*` | patch the target page sheets, or a `custom/shared/higgs-content.inc.css` `%include`d where the page already includes a shared sheet |
-| `JS/*.uc.js` (18 scripts) | **convert to `src/browser/components/higgs-<feature>/*.sys.mjs`** + per-component `moz.build`, `DIRS +=` via `moz-build.patch`, wire from `BrowserGlue.sys.mjs` patch |
-| `resources/second-sidebar/` (100+ files) | a single `src/browser/components/higgs-sidebar/` component (own `jar.mn` + resources) |
-| `resources/{icons,wallpaper,texture}` | `src/browser/themes/custom/shared/higgs-assets/` (mirrors `modblur-assets/`) |
-| prefs | `src/browser/app/profile/higgs.js` (mirrors `midori-browser.js`) |
-| `utils/chrome.manifest` | `% resource higgs %content/higgs/` in the component's `jar.mn` |
+| `CSS/content/*` | patch the target page sheets, or a `custom/shared/Vaporfox-content.inc.css` `%include`d where the page already includes a shared sheet |
+| `JS/*.uc.js` (18 scripts) | **convert to `src/browser/components/Vaporfox-<feature>/*.sys.mjs`** + per-component `moz.build`, `DIRS +=` via `moz-build.patch`, wire from `BrowserGlue.sys.mjs` patch |
+| `resources/second-sidebar/` (100+ files) | a single `src/browser/components/Vaporfox-sidebar/` component (own `jar.mn` + resources) |
+| `resources/{icons,wallpaper,texture}` | `src/browser/themes/custom/shared/Vaporfox-assets/` (mirrors `modblur-assets/`) |
+| prefs | `src/browser/app/profile/Vaporfox.js` (mirrors `midori-browser.js`) |
+| `utils/chrome.manifest` | `% resource Vaporfox %content/Vaporfox/` in the component's `jar.mn` |
 
 **Two routes for the JS:**
 1. **Native (recommended, removes the attack surface):** port each `.uc.js` to a component

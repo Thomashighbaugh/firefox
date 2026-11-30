@@ -1,6 +1,6 @@
 # CSS Variables Reference
 
-Complete reference of all CSS custom properties (variables) available in the Higgs Boson Firefox Theme.
+Complete reference of all CSS custom properties (variables) available in the Vaporfox Boson Firefox Theme.
 
 ## Motion Variables (render.js-inspired)
 

@@ -1,6 +1,6 @@
 # Configuration Guide
 
-Complete guide for configuring and customizing the Higgs Boson Firefox Theme.
+Complete guide for configuring and customizing the Vaporfox Boson Firefox Theme.
 
 ## CSS Variables Configuration
 

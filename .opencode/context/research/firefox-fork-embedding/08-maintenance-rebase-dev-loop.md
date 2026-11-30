@@ -72,7 +72,7 @@ Artifact builds support mochitest, xpcshell and Marionette-based tests. In-brows
 
 | Theme file(s) | Fork destination |
 | ------------- | ---------------- |
-| `CSS/userChrome.uc.css` + `CSS/chrome/*` + `CSS/common/*` | end of `browser/themes/*/browser.css` (or `higgs-theme.css` + `@import`) |
+| `CSS/userChrome.uc.css` + `CSS/chrome/*` + `CSS/common/*` | end of `browser/themes/*/browser.css` (or `Vaporfox-theme.css` + `@import`) |
 | `CSS/userContent.uc.css` + `CSS/content/*` | appended to each target page's built-in sheet |
 | `JS/*.uc.js` / `*.uc.mjs` | `browser/base/content/` as `.sys.mjs`, or vendored fx-autoconfig loader |
 | prefs (currently NixOS/AutoConfig) | `browser/app/profile/firefox.js` |

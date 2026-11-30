@@ -1,4 +1,4 @@
-# DESIGN.md — Higgs Boson Firefox Theme
+# DESIGN.md — Vaporfox Boson Firefox Theme
 
 **Source of truth:** Derived from the codebase (`CSS/`), not invented.  
 **Project:** /etc/nixos/external/firefox  

@@ -13,7 +13,7 @@
 
 ## Overview
 
-fx-autoconfig is a toolkit that loads arbitrary JavaScript files in Firefox browser context via Firefox's built-in autoconfig functionality. It is the backbone of the Higgs Boson Firefox Theme (this project), enabling `.uc.js`, `.uc.mjs`, `.sys.mjs`, and `.uc.css` file loading.
+fx-autoconfig is a toolkit that loads arbitrary JavaScript files in Firefox browser context via Firefox's built-in autoconfig functionality. It is the backbone of the Vaporfox Boson Firefox Theme (this project), enabling `.uc.js`, `.uc.mjs`, `.sys.mjs`, and `.uc.css` file loading.
 
 ## Architecture
 

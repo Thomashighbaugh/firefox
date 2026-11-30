@@ -1,6 +1,6 @@
 # JavaScript Modules Documentation
 
-Complete guide to the JavaScript module system in the Higgs Boson Firefox Theme.
+Complete guide to the JavaScript module system in the Vaporfox Boson Firefox Theme.
 
 ## Architecture Overview
 
@@ -305,7 +305,7 @@ reads are listed.
 | `extendedStatusbar.uc.js` | `browser.addonbar.*` | Persistent bottom status bar (`#addonbar`) holding the built-in toolbar buttons; supports `-moz-element` live link-preview thumbnails. |
 | `restart_button.uc.js` | — | Toolbar restart button; middle-click restarts and clears the startup cache. |
 | `restart_item_in_menu.uc.js` | — | Restart entry in the app menu. |
-| `shortcutCheatsheet.uc.js` | `userchrome.shortcuts.button`, `.hotkey` | Toolbar-button panel listing every active binding (live `<keyset><key>`, second-sidebar panel shortcuts, and components calling `register()`); exposes `window.HiggsShortcuts`. |
+| `shortcutCheatsheet.uc.js` | `userchrome.shortcuts.button`, `.hotkey` | Toolbar-button panel listing every active binding (live `<keyset><key>`, second-sidebar panel shortcuts, and components calling `register()`); exposes `window.VaporfoxShortcuts`. |
 | `second_sidebar.uc.mjs` | `second-sidebar.*` | Entry point for the second-sidebar web-panel system (`resources/second-sidebar/`). |
 | `sidebarMainOverflow.uc.mjs` | — | Keeps the native tab launcher collapsed and routes hidden tools through the overflow chevron. |
 | `dropToSplit.uc.js` | `userchrome.dropToSplit.enabled` | Drag a tab onto the left/right content edge to split it with the current tab (`gBrowser.addTabSplitView`); also adds "Split with current tab" to the tab menu. |

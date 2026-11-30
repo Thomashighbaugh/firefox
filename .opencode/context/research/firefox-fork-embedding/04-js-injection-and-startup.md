@@ -39,7 +39,7 @@ Other hooks: `sessionstore-windows-restored` observer, `BrowserGlue._onWindowsRe
 
 ```js
 // classic script, synchronous, into a global
-Services.scriptloader.loadSubScript("chrome://browser/content/higgs/bootstrap.uc.js", this);
+Services.scriptloader.loadSubScript("chrome://browser/content/Vaporfox/bootstrap.uc.js", this);
 
 // async compile + execute
 const s = await ChromeUtils.compileScript("resource://…/thing.js");

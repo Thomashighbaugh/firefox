@@ -2,9 +2,9 @@
 // @name           Tab Group Folder Toggle
 // @description    Adds a "Switch to Folder/Group" button to Firefox's native tab-group editor panel and persists the mode per group.
 // @include        main
-// @author         Higgs Boson (adapted from Better Advanced Tab Groups)
+// @author         Vaporfox Boson (adapted from Better Advanced Tab Groups)
 // @version        1.0.0
-// @homepageURL    https://github.com/ThomasLeonHighbaugh/higgs-boson-firefox-theme
+// @homepageURL    https://github.com/ThomasLeonHighbaugh/Vaporfox-boson-firefox-theme
 // ==/UserScript==
 
 (function () {

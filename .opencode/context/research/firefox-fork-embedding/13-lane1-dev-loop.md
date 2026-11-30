@@ -8,7 +8,7 @@ updated: 2026-10-12
 
 # 13 — Implementing a "Lane 1" dev loop (≈1 s, no rebuild)
 
-What Gjoa's **Lane 1** actually is, and what the Higgs Boson equivalent would look like.
+What Gjoa's **Lane 1** actually is, and what the Vaporfox Boson equivalent would look like.
 Read with [12-special-attention.md](12-special-attention.md) §12.3.
 
 ---
@@ -46,7 +46,7 @@ flips to the baked `chrome://gjoa/content/` path automatically.
 
 ---
 
-## 13.2 The Higgs equivalent
+## 13.2 The Vaporfox equivalent
 
 The theme already has a zero-build loop — but it's the *profile* path
 (`~/.mozilla/firefox/<p>/chrome` → this repo, `toolkit.legacyUserProfileCustomizations`). That loop
@@ -54,14 +54,14 @@ is **user origin** (needs `!important`) and needs AutoConfig for the JS. Lane 1 
 
 ```
                      ┌─────────────────────────────────────────────┐
-  edit ──► higgs sync │  dist/chrome/{JS,CSS,resources}              │
-                     │   └─ symlink ─► <objdir>/dist/bin/higgs-dev/ │  (writable)
+  edit ──► Vaporfox sync │  dist/chrome/{JS,CSS,resources}              │
+                     │   └─ symlink ─► <objdir>/dist/bin/Vaporfox-dev/ │  (writable)
                      └─────────────────────────────────────────────┘
                                         │  read at startup (dev mode)
                                         ▼
-     HiggsLoader.sys.mjs  (baked once into omni.ja via a patch)  ──► browser chrome
+     VaporfoxLoader.sys.mjs  (baked once into omni.ja via a patch)  ──► browser chrome
                                         │
-                              higgs hotreload  (relaunch mach binary, ~1 s)
+                              Vaporfox hotreload  (relaunch mach binary, ~1 s)
 ```
 
 The **only new Firefox code** is a small loader; everything else is the theme as-is.
@@ -70,15 +70,15 @@ The **only new Firefox code** is a small loader; everything else is the theme as
 
 ## 13.3 Concrete artifacts to create
 
-### (a) The loader — `src/browser/components/higgs/HiggsLoader.sys.mjs`
+### (a) The loader — `src/browser/components/Vaporfox/VaporfoxLoader.sys.mjs`
 
 Adapts fx-autoconfig's `boot.sys.mjs` idea, but reads a **dev dir** and registers author/agent CSS.
 Sketched behaviour:
 
 ```js
 // runs once at startup (registered from BrowserGlue) + per window
-const DEV = PathUtils.join(Services.dirsvc.get("XREExeF", Ci.nsIFile).path, "..", "higgs-dev");
-const loadFrom = (await IOUtils.exists(DEV)) ? DEV : "chrome://higgs/content";
+const DEV = PathUtils.join(Services.dirsvc.get("XREExeF", Ci.nsIFile).path, "..", "Vaporfox-dev");
+const loadFrom = (await IOUtils.exists(DEV)) ? DEV : "chrome://Vaporfox/content";
 
 // per browser window: inject JS, honour the theme's @include/@onlyonce headers
 Services.obs.addObserver(win => {
@@ -93,7 +93,7 @@ Services.obs.addObserver(win => {
 }, "domwindowopened");
 ```
 
-- Register `chrome://higgs/` via `jar.mn` (`% content higgs %content/higgs/`) so the production path
+- Register `chrome://Vaporfox/` via `jar.mn` (`% content Vaporfox %content/Vaporfox/`) so the production path
   works; dev path bypasses it.
 - Keep the theme's `// ==UserScript==` headers (the loader parses `@include`, `@onlyonce`) — so the
   18 `.uc.js` run **unchanged**.
@@ -104,43 +104,43 @@ Services.obs.addObserver(win => {
 ### (b) Two patches (Lane 2, applied once)
 
 ```diff
-# patches/0001-browser-components-mozbuild-include-higgs.patch
+# patches/0001-browser-components-mozbuild-include-Vaporfox.patch
  DIRS += [
      …
  ]
-+DIRS += ["higgs"]
++DIRS += ["Vaporfox"]
 ```
 
 ```diff
-# patches/0002-browser-glue-import-higgs-loader.patch
+# patches/0002-browser-glue-import-Vaporfox-loader.patch
    setTimeout: "resource://gre/modules/Timer.sys.mjs",
-+  HiggsLoader: "resource:///modules/HiggsLoader.sys.mjs",
++  VaporfoxLoader: "resource:///modules/VaporfoxLoader.sys.mjs",
 ```
-…and a call to `lazy.HiggsLoader.init()` in `_beforeUIStartup()`.
+…and a call to `lazy.VaporfoxLoader.init()` in `_beforeUIStartup()`.
 
-Plus `src/browser/components/higgs/moz.build` and `jar.mn` (mirror Midori/Gjoa).
+Plus `src/browser/components/Vaporfox/moz.build` and `jar.mn` (mirror Midori/Gjoa).
 
-### (c) The CLI — `bin/higgs` (bash or bun, ~100 lines)
+### (c) The CLI — `bin/Vaporfox` (bash or bun, ~100 lines)
 
 ```bash
 #!/usr/bin/env bash
-# higgs — Lane 1 dev loop for the Higgs Boson theme
+# Vaporfox — Lane 1 dev loop for the Vaporfox Boson theme
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 OBJ="$REPO/engine/obj-x86_64-pc-linux-gnu/dist/bin"
-BIN="$OBJ/higgs"          # or firefox
+BIN="$OBJ/Vaporfox"          # or firefox
 case "${1:-}" in
   sync)
     rm -rf "$REPO/dist/chrome"; mkdir -p "$REPO/dist/chrome"/{JS,CSS,resources}
-    cat "$REPO"/JS/*.uc.js > "$REPO/dist/chrome/JS/higgs.uc.js"   # or concat per-file
+    cat "$REPO"/JS/*.uc.js > "$REPO/dist/chrome/JS/Vaporfox.uc.js"   # or concat per-file
     cp -r "$REPO"/CSS/*   "$REPO/dist/chrome/CSS/"
     cp -r "$REPO"/resources/* "$REPO/dist/chrome/resources/"
     date +%s%N > "$REPO/dist/chrome/.stamp"                        # loader watches this
-    rm -rf "$OBJ/higgs-dev"; ln -s "$REPO/dist/chrome" "$OBJ/higgs-dev"
+    rm -rf "$OBJ/Vaporfox-dev"; ln -s "$REPO/dist/chrome" "$OBJ/Vaporfox-dev"
     echo "✓ synced ($(du -sh "$REPO/dist/chrome" | cut -f1))" ;;
   hotreload) HIGGS_DEV_LOADER=1 exec "$BIN" "$@" ;;               # relaunch, ~1 s
   watch)  while inotifywait -rq -e modify,create,delete "$REPO/JS" "$REPO/CSS"; do "$0" sync; done ;;
   build)  (cd "$REPO/engine" && ./mach build faster) ;;           # Lane 2
-  *) echo "usage: higgs {sync|hotreload|watch|build}"; exit 1 ;;
+  *) echo "usage: Vaporfox {sync|hotreload|watch|build}"; exit 1 ;;
 esac
 ```
 
@@ -148,9 +148,9 @@ esac
 
 ```bash
 # in the fork checkout
-./mach bootstrap && ./mach build          # bakes HiggsLoader into omni.ja (Lane 3, hours)
+./mach bootstrap && ./mach build          # bakes VaporfoxLoader into omni.ja (Lane 3, hours)
 # thereafter:
-higgs sync && higgs hotreload             # Lane 1 (~1 s)
+Vaporfox sync && Vaporfox hotreload             # Lane 1 (~1 s)
 ```
 
 ---
@@ -159,7 +159,7 @@ higgs sync && higgs hotreload             # Lane 1 (~1 s)
 
 | | Current (NixOS profile overlay) | Lane 1 (source fork) |
 | - | ------------------------------- | -------------------- |
-| Edit CSS/JS → see it | restart Firefox | `higgs sync` + `higgs hotreload` (~1 s) |
+| Edit CSS/JS → see it | restart Firefox | `Vaporfox sync` + `Vaporfox hotreload` (~1 s) |
 | CSS origin | **user** → `!important` everywhere | dev = user/agent; **baked = author** |
 | JS loader | AutoConfig in install dir (system principal) | baked loader reading a dev dir |
 | Firefox rebuild needed | never | **never** for chrome JS/CSS (only for the one-time loader bake) |
@@ -188,11 +188,11 @@ changes constantly — put the fast-changing parts in Lane 1, the stable subsyst
 ## 13.6 Security (don't skip this)
 
 Lane 1 moves the loader from an **install-dir AutoConfig** (system principal, user-writable install
-root) to a **baked loader reading `<install_root>/higgs-dev/`**:
+root) to a **baked loader reading `<install_root>/Vaporfox-dev/`**:
 
 - Gate dev mode behind an **env var** (`HIGGS_DEV_LOADER=1`) exactly like Gjoa's `GJOA_DEV_LOADER`,
   so a production install can't accidentally load a dev dir.
-- In production the install root is root-owned, so only root can create `higgs-dev/` — same trust
+- In production the install root is root-owned, so only root can create `Vaporfox-dev/` — same trust
   boundary Gjoa documents.
 - If you keep any loader, adopt **Palefox's hash-pinning** (`firefox-pin.json` + a generated
   bootstrap) so a local write can't silently change what the loader executes (see §12.2).
@@ -205,9 +205,9 @@ root) to a **baked loader reading `<install_root>/higgs-dev/`**:
 
 | Piece | Size |
 | ----- | ---- |
-| `HiggsLoader.sys.mjs` (adapt fx-autoconfig `boot.sys.mjs`) | ~150–250 lines |
+| `VaporfoxLoader.sys.mjs` (adapt fx-autoconfig `boot.sys.mjs`) | ~150–250 lines |
 | 2 patches (`moz.build` DIRS + `BrowserGlue` import) + `moz.build` + `jar.mn` | small |
-| `bin/higgs` CLI | ~100 lines |
+| `bin/Vaporfox` CLI | ~100 lines |
 | One-time `mach build` to bake the loader | hours (one-off) |
 | Theme changes | **none** — `JS/*.uc.js` + `CSS/*` run as-is |
 

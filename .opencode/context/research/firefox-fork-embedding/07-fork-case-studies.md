@@ -26,7 +26,7 @@ The universal embed map (repeat per fork):
 
 | Theme artefact | Destination |
 | -------------- | ----------- |
-| `CSS/userChrome.uc.css` + `CSS/chrome/*` + `CSS/common/*` | end of `browser/themes/*/browser.css`, or `higgs-theme.css` + `@import` |
+| `CSS/userChrome.uc.css` + `CSS/chrome/*` + `CSS/common/*` | end of `browser/themes/*/browser.css`, or `Vaporfox-theme.css` + `@import` |
 | `CSS/userContent.uc.css` + `CSS/content/*` | the matching built-in page sheet (e.g. `…/mozapps/extensions/aboutaddons.css`) |
 | `JS/*.uc.js` / `*.uc.mjs` | vendored fx-autoconfig loader **or** ported `.sys.mjs` imported from `browser/base/content/browser.js` |
 | prefs (currently AutoConfig/NixOS) | `browser/app/profile/firefox.js` |
@@ -51,9 +51,9 @@ The universal embed map (repeat per fork):
 - **Theming hook:** none first-class (privacy-focused); UI customisation is left to profile
   `userChrome.css`. Prefs via `librewolf.cfg` (AutoConfig).
 - **Embed (this theme):**
-  1. Add `patches/` entry adding `@import url("chrome://browser/skin/higgs.css");` to
+  1. Add `patches/` entry adding `@import url("chrome://browser/skin/Vaporfox.css");` to
      `browser/themes/linux/browser.css` (author origin).
-  2. Ship `higgs.css` via the `browser/themes/linux/jar.mn` pattern (see §02).
+  2. Ship `Vaporfox.css` via the `browser/themes/linux/jar.mn` pattern (see §02).
   3. For `CSS/content/*`, patch the target `about:*` sheets in the same patch.
   4. JS: add a patch that vendors fx-autoconfig's `boot.sys.mjs` into
      `browser/base/content/` and imports it from `browser.js` — **or** keep the existing
@@ -77,10 +77,10 @@ The universal embed map (repeat per fork):
   - **Baked (recommended):** put chrome CSS in Zen's own chrome sheets via patch
     (`src/browser/…browser.css` @import), so it is author origin and Zen-Mod-independent.
   - **Mod (fast):** package the theme as a Zen Mod — `chrome.css` + `preferences.json` +
-    `theme.json` — and drop in `chrome/zen-themes/higgs/`. This is user origin → needs `!important`.
+    `theme.json` — and drop in `chrome/zen-themes/Vaporfox/`. This is user origin → needs `!important`.
   1. Decide baked vs mod (baked for a shipped look; mod for optional).
   2. `.uc.js`: Zen already loads user scripts; port to `.sys.mjs` under `src/zen/` for a baked fork.
-  3. Prefs → `prefs/higgs.yaml` (Zen's YAML pref format).
+  3. Prefs → `prefs/Vaporfox.yaml` (Zen's YAML pref format).
 - **Gotchas:** mods are user origin (`!important`); `zen-themes.json` + `preferences` field must
   both exist or prefs are ignored; folder id must equal mod id; dots → hyphens in attr/var names.
 
@@ -202,7 +202,7 @@ The universal embed map (repeat per fork):
 - **Build:** follow the Tor Browser build instructions; `rebase mullvad-browser build changes onto
   main` per tor-browser-build.
 - **Theming hook:** none; inherits Tor Browser's uniformity stance.
-- **Embed (this theme):** same caveat as Tor — theming fights anti-fingerprinting. A "Higgs-Mullvad"
+- **Embed (this theme):** same caveat as Tor — theming fights anti-fingerprinting. A "Vaporfox-Mullvad"
   would be a distinct product, not a reskin.
 - **Gotchas:** shared build system with Tor; VPN-oriented, not customisable-UI-oriented.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Sidebar Main Overflow
 // @description     Keep the vertical-tab launcher collapsed and show only the tools overflow chevron/menu.
-// @author          Higgs Boson Theme
+// @author          Vaporfox Boson Theme
 // @include         main
 // @run-at          startup
 // ==/UserScript==

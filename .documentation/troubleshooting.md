@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-Comprehensive troubleshooting guide for the Higgs Boson Firefox Theme.
+Comprehensive troubleshooting guide for the Vaporfox Boson Firefox Theme.
 
 ## Common Issues and Solutions
 

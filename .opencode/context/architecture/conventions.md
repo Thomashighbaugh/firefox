@@ -1,5 +1,5 @@
 ---
-title: "Higgs Boson — Coding Conventions"
+title: "Vaporfox Boson — Coding Conventions"
 type: entity
 tags: [firefox-theme, conventions, coding-style, naming]
 created: 2026-07-19
@@ -7,7 +7,7 @@ updated: 2026-07-19
 status: active
 ---
 
-# Coding Conventions: Higgs Boson Firefox Theme
+# Coding Conventions: Vaporfox Boson Firefox Theme
 
 ## File Naming
 

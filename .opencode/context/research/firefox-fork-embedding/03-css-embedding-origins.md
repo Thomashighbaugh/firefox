@@ -42,7 +42,7 @@ reason to embed rather than profile-install.
 
 ```js
 const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
-const uri = Services.io.newURI("chrome://browser/content/higgs.css");
+const uri = Services.io.newURI("chrome://browser/content/Vaporfox.css");
 sss.loadAndRegisterSheet(uri, Ci.nsIStyleSheetService.AGENT_SHEET);
 // sheetRegistered(uri, type) / unregisterSheet(uri, type)
 ```
@@ -76,9 +76,9 @@ later source order → wins.
 **(b) Clean — additive file + one-line import.**
 ```css
 /* browser/themes/linux/browser.css (end) */
-@import url("chrome://browser/skin/higgs-theme.css");
+@import url("chrome://browser/skin/Vaporfox-theme.css");
 ```
-Add `skin/higgs-theme.css (higgs-theme.css)` to `browser/themes/linux/jar.mn`. One file + one line
+Add `skin/Vaporfox-theme.css (Vaporfox-theme.css)` to `browser/themes/linux/jar.mn`. One file + one line
 = cheap upstream rebases. Do the same per-OS or put the body in a shared sheet and import per-OS.
 
 Because the theme's existing `CSS/chrome/*.css` are wrapped in

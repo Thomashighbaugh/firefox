@@ -15,6 +15,8 @@ Standalone UserChrome.js scripts loaded by fx-autoconfig. Each script is self-co
 | | `shortcutCheatsheet.uc.js` | Searchable list of all active shortcuts (toolbar button, `Ctrl+Alt+K`); exposes `window.HiggsShortcuts` registry |
 | **Tab Management** | `openLinkInUnloadedTab.uc.js` | Open links without loading |
 | | `allTabsMenuExpansionPack.uc.js` | Reverse all-tabs order + mark pending/pinned/container rows (eval-free FF157 rewrite) |
+| | `dropToSplit.uc.js` | Drag a tab to the left/right content edge to split it with the current tab (`gBrowser.addTabSplitView`); pref `userchrome.dropToSplit.enabled` |
+| | `sidebarMainOverflow.uc.mjs` | Keeps the native tab launcher collapsed and routes hidden tools through the overflow chevron |
 | | `tabGroupColorPicker.uc.js` | Disabled placeholder for tab-group accent color override |
 | | `tabGroupFolderToggle.uc.js` | Group/folder toggle for native tab groups |
 | **Quick Tabs** | `quick_tabs.uc.js` | Floating browser containers (Darsh-A port) with taskbar, drag-drop, context menus |

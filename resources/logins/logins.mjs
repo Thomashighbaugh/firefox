@@ -9,6 +9,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   LoginExport: "resource://gre/modules/LoginExport.sys.mjs",
   LoginCSVImport: "resource://gre/modules/LoginCSVImport.sys.mjs",
+  LoginBreaches: "moz-src:///browser/components/aboutlogins/LoginBreaches.sys.mjs",
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
 });
 
@@ -61,6 +62,7 @@ async function requireAuth() {
 
 /** Vanilla copies of all logins (guid included). */
 let allLogins = [];
+let alertGuids = null;
 
 async function loadLogins() {
   try {
@@ -71,6 +73,23 @@ async function loadLogins() {
     allLogins = [];
   }
   return allLogins;
+}
+
+/** Load Firefox Monitor breach + vulnerable-password alerts on demand. */
+async function ensureAlerts() {
+  if (alertGuids) return alertGuids;
+  try {
+    const liveLogins = await logins.getAllLogins();
+    const [breaches, vulnerable] = await Promise.all([
+      lazy.LoginBreaches.getPotentialBreachesByLoginGUID(liveLogins),
+      lazy.LoginBreaches.getPotentiallyVulnerablePasswordsByLoginGUID(liveLogins),
+    ]);
+    alertGuids = new Set([...breaches.keys(), ...vulnerable.keys()]);
+  } catch (e) {
+    console.error("[logins] alert data failed:", e);
+    alertGuids = new Set();
+  }
+  return alertGuids;
 }
 
 /** Look up the live nsILoginInfo for a guid (needed for remove/modify). */
@@ -107,12 +126,10 @@ function currentKeys() {
 function matchesAge(l) {
   const now = Date.now();
   switch (ageFilter) {
+    case "alerts":
+      return alertGuids?.has(l.guid) ?? false;
     case "never-used":
       return (l.timesUsed ?? 0) === 0;
-    case "stale-90":
-      return now - (l.timeLastUsed ?? l.timeCreated ?? 0) > 90 * DAY_MS;
-    case "stale-180":
-      return now - (l.timeLastUsed ?? l.timeCreated ?? 0) > 180 * DAY_MS;
     case "stale-365":
       return now - (l.timeLastUsed ?? l.timeCreated ?? 0) > 365 * DAY_MS;
     default:
@@ -619,8 +636,14 @@ $("#sort").addEventListener("change", () => {
   sortKey = $("#sort").value;
   renderRows();
 });
-$("#age-filter").addEventListener("change", () => {
-  ageFilter = $("#age-filter").value;
+$("#age-filter").addEventListener("change", async () => {
+  const next = $("#age-filter").value;
+  if (next === "alerts" && !alertGuids && !(await requireAuth())) {
+    $("#age-filter").value = ageFilter;
+    return;
+  }
+  ageFilter = next;
+  if (ageFilter === "alerts") await ensureAlerts();
   renderRows();
 });
 
@@ -645,6 +668,7 @@ $("#select-all").addEventListener("change", () => {
   renderRows();
   // Live update when logins change elsewhere (sync, prompt-save, etc.)
   Services.obs.addObserver(() => {
+    alertGuids = null;
     loadLogins().then(renderRows);
   }, "passwordmgr-storage-changed");
 })();

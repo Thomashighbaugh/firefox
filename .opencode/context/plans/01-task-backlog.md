@@ -3,8 +3,8 @@ title: "Task backlog — 9 tasks before fork work"
 type: plan
 tags: [backlog, refactor, second-sidebar, newtab, workspaces, library, quicktabs, split-tabs, shortcuts, passwords]
 created: 2026-10-12
-updated: 2026-10-12
-status: planning
+updated: 2026-11-30
+status: in-progress
 ---
 
 # 01 — Task backlog
@@ -226,7 +226,9 @@ unsplit restores cleanly (native).
 
 ## Task 7 — Shortcut cheat-sheet toolbar button with search (P3)
 
-**Status: ✅ implemented 2026-10-24** (needs live smoke test).
+**Status: ✅ done 2026-11-30** (implemented 2026-10-24, panel smoke-tested 2026-11-29). The `Ctrl+Alt+K`
+global hotkey is **deferred to the fork**: Lane 2 declares the `<key>` statically in `browser.xhtml`,
+which avoids Firefox 161 ignoring keys inserted after startup. Until then the statusbar button opens the panel.
 
 **Delivered:**
 - `JS/shortcutCheatsheet.uc.js` — `window.HiggsShortcuts` registry + `window.HiggsShortcutsQueue`; enumerates live `<keyset><key>` bindings, second-sidebar JSON-pref shortcuts, and registered entries; toolbar widget, `Ctrl+Alt+K` hotkey, searchable panel with click/Enter invocation.
@@ -245,18 +247,28 @@ unsplit restores cleanly (native).
 **Acceptance:** panel lists every active binding (incl. user-remapped); search filters live; clicking
 a row can invoke the action.
 
+**Live smoke test (2026-11-29):** the panel/API passed 22/22 checks in the `firefox-chrome-repro`
+throwaway profile: toolbar widget, panel creation, registry population, native New Tab + self
+entries, conditional second-sidebar bindings, live pref rebind/restore, `register()`/`unregister()`,
+search filtering + count, row-click invocation, widget opening, ArrowDown focus, and Escape close.
+The real `Ctrl+Alt+K` chord did **not** open the panel; GitHub consumed it. Firefox 161 ignored
+dynamically inserted XUL keys in every tested form (new key, cloned native key, modified native
+key, `keycode` + `event="keydown"`, native/custom command targets, controllers, and `reserved`).
+The toolbar button remains the reliable entry point until the hotkey is moved to an extension or
+other supported binding mechanism.
+
 **Dependency:** the shortcut registry from roadmap §00.5 must exist first.
 
 ---
 
 ## Task 8 — Logins & Passwords page (P3)
 
-**Status: ✅ implemented 2026-10-21** (page + redirect; needs live smoke test).
+**Status: ✅ done 2026-11-30** (implemented 2026-10-21; four-column grid + Alerts filter 2026-11-29).
 
 **Delivered:**
 - `resources/logins/{logins.html,logins.mjs,logins.css}` → `chrome://userchrome/content/logins/logins.html`.
 - Full management: search, sort (site/username/last-used/created/times-used/password-changed),
-  age/usage quick-filters (never used, 90/180/365-day stale), per-row reveal/edit/copy/delete,
+  usage quick-filters (All logins, Alerts, Never used, Not used in a year), per-row reveal/edit/copy/delete,
   right-click context menu, add/edit dialog.
 - **Batch suite:** checkbox multi-select + select-all + clear, bulk delete, bulk export-selected.
 - **Export:** CSV (via Firefox's own `LoginExport.exportAsCSV` → import-compatible), JSON (full
@@ -276,7 +288,10 @@ reveal/export prompt for OS/primary auth; stock about:logins reachable when the 
 
 ## Task 9 — Full documentation + screen-recorded GIF demos (P3)
 
-**Status: ⬜ not started.**
+**Status: ✅ done 2026-11-30.** Docs refreshed (README, `javascript-modules.md`, `preferences.md`,
+`JS/AGENTS.md`); 10 GIFs recorded from the clean demo profile and linked from the README. Tooling:
+`make-demo-profile.mjs` (build the demo profile), `demo-record.sh` (`--list`, `--seed`, per-feature
+recording), `to-gif.sh`, `record-demo.sh`.
 
 **Goal:** bring the project's docs to a complete, current state and produce a screen-recorded
 **GIF demo for every user-facing feature**, so the README and per-feature docs show each feature
@@ -318,14 +333,14 @@ referenced from README/docs; total added repo weight stays reasonable.
 
 ## Summary table
 
-| # | Task | Priority | Lane impact |
-| - | ---- | -------- | ----------- |
-| 1 | Second-sidebar refactor | **P1** | chrome JS (Lane 1) |
+| # | Task | Priority | Lane impact | Status |
+| - | ---- | -------- | ----------- | ------ |
+| 1 | Second-sidebar refactor | **P1** | chrome JS (Lane 1) | ✅ done |
 | 2 | All-Tabs-Menu home/new-tab | P2 | page + pref (Lane 1/2) | ✅ done |
 | 3 | ~~Workspaces~~ → native Tab Groups | P2 | chrome JS | ❌ removed (folded into Groups) |
 | 4 | Library → `about:` page | P2 | page + Places/Downloads | ✅ done |
 | 5 | QuickTabs Search | P3 | chrome JS (Lane 1) | ✅ done |
-| 6 | Drop-to-split + 2×2 | P3 | chrome JS, maybe patch |
-| 7 | Shortcut cheat-sheet | P3 | chrome JS + registry |
+| 6 | Drop-to-split + 2×2 | P3 | chrome JS, maybe patch | ✅ drop-to-split; 2×2 → fork |
+| 7 | Shortcut cheat-sheet | P3 | chrome JS + registry | ✅ done; hotkey → fork |
 | 8 | Logins & Passwords page | P3 | page + LoginManager | ✅ done |
-| 9 | Docs + GIF demos | P3 | docs + screen capture |
+| 9 | Docs + GIF demos | P3 | docs + screen capture | ✅ done |

@@ -156,14 +156,11 @@ Order of Toolbars
   min-width: 80px !important;
 }
 
+/* Single-column list. The extensions panel grid lives in buttons.css and is
+   scoped to #unified-extensions-panel, so nothing here touches it. */
 #widget-overflow-fixed-list {
-  display: grid;
-  grid-template-areas: "s s s" "a a a";
-  grid-auto-columns: auto;
-}
-
-#widget-overflow-mainView[visible] #widget-overflow-fixed-list {
-  max-width: 110px;
+  display: flex !important;
+  flex-direction: column !important;
 }
 
 #widget-overflow-mainView ~ panelview[visible] {
@@ -172,8 +169,4 @@ Order of Toolbars
 
 #widget-overflow-fixed-list > * {
   padding-block: 8px !important;
-}
-
-#widget-overflow-fixed-list > #search-container {
-  grid-area: s;
 }

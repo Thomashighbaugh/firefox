@@ -294,240 +294,65 @@ export class WebPanelBrowserBuilder {
 
 ### UserChrome.js Scripts
 
-#### Extended Statusbar (`extendedStatusbar.uc.js`)
+Each script is a standalone file loaded by fx-autoconfig from the profile's `chrome/JS/`
+directory. Every one uses the `// ==UserScript==` header (fx-autoconfig ignores
+`==UserChromeJS==`), registers at most one `window.*` namespace, and tears its listeners and DOM
+nodes down on `unload`. Prefs are read through `Services.prefs`; only the ones a script actually
+reads are listed.
 
-Adds a customizable status bar to the bottom of the browser window.
+| Script | Pref | What it does |
+| ------ | ---- | ------------ |
+| `extendedStatusbar.uc.js` | `browser.addonbar.*` | Persistent bottom status bar (`#addonbar`) holding the built-in toolbar buttons; supports `-moz-element` live link-preview thumbnails. |
+| `restart_button.uc.js` | — | Toolbar restart button; middle-click restarts and clears the startup cache. |
+| `restart_item_in_menu.uc.js` | — | Restart entry in the app menu. |
+| `shortcutCheatsheet.uc.js` | `userchrome.shortcuts.button`, `.hotkey` | Toolbar-button panel listing every active binding (live `<keyset><key>`, second-sidebar panel shortcuts, and components calling `register()`); exposes `window.HiggsShortcuts`. |
+| `second_sidebar.uc.mjs` | `second-sidebar.*` | Entry point for the second-sidebar web-panel system (`resources/second-sidebar/`). |
+| `sidebarMainOverflow.uc.mjs` | — | Keeps the native tab launcher collapsed and routes hidden tools through the overflow chevron. |
+| `dropToSplit.uc.js` | `userchrome.dropToSplit.enabled` | Drag a tab onto the left/right content edge to split it with the current tab (`gBrowser.addTabSplitView`); also adds "Split with current tab" to the tab menu. |
+| `quick_tabs.uc.js` | — | Floating Quick Tab containers with a taskbar, drag/resize and a tab context-menu entry; exposes `window.QuickTabs`. |
+| `quick_tabs_search.uc.js` | `userchrome.quicktabs.search.{enabled,key,modifiers,menu}` | Right-click selection → Quick Tab at the default engine's results; exposes `window.QuickTabsSearch`. |
+| `homeRedirect.uc.js` | `userchrome.home.newtab.enabled`, `.debug` | Points `about:newtab` at `chrome://userchrome/content/home/home.html`. |
+| `libraryRedirect.uc.js` | `userchrome.library.page.enabled` | Repoints every Library entry point (toolbar, app menu, Show All, Downloads) at the Library page. |
+| `loginsRedirect.uc.js` | `userchrome.logins.page.enabled` | Patches `LoginHelper.openPasswordManager`, so every Passwords entry point opens the Logins page. |
+| `allTabsMenuExpansionPack.uc.js` | — | Reverses the all-tabs order and marks pending/pinned/container rows (eval-free). |
+| `tabGroupFolderToggle.uc.js` | — | Collapsible folder behaviour for native tab groups, with a temporary expand on click. |
+| `tabGroupColorPicker.uc.js` | — | Disabled placeholder for overriding tab-group accent colours. |
+| `uiAnimations.uc.js` | `userchrome.animations.enabled`, `.speed` | Shared motion tokens (`--uc-motion-*`), glow and hover micro-interactions; honours `prefers-reduced-motion`. |
+| `sidebarWidth.uc.js` | — | Sidebar width management. |
+| `AboutConfigMultipleSelection.uc.js` | — | Checkbox-per-row multi-select on `about:config` plus copy as `user_pref()`. Reaches the parent-process tab document via `<browser>.contentDocument`. |
+| `openLinkInUnloadedTab.uc.js` | — | Open links without loading them. |
+| `pdfTools.uc.js` | — | pdf.js viewer: download each page as an image (`@include resource://pdf.js/web/viewer.html*`). |
+| `privateWindowHomepage.uc.js` | — | Private windows respect the configured homepage. |
+| `minimizeMemory.uc.js` | — | Memory trimming. |
+| `space_and_separator_restorer.uc.js` | — | Restores toolbar spacing and separators. |
+| `autocompletePopupStyler.uc.js` | — | Autocomplete popup styling. |
+| `tooltipShadowSupport.uc.js` | — | Tooltip shadow support. |
 
-```javascript
-// Configuration
-const StatusbarConfig = {
-  position: 'bottom',
-  showClock: true,
-  showMemoryUsage: false,
-  showNetworkStatus: true,
-  clockFormat: '24h', // '12h' or '24h'
-  updateInterval: 1000
-};
+#### Feature pages
 
-// Main statusbar class
-class ExtendedStatusbar {
-  constructor() {
-    this.container = null;
-    this.clockElement = null;
-    this.memoryElement = null;
-    this.networkElement = null;
-    
-    this.init();
-  }
-  
-  init() {
-    this.createContainer();
-    this.createElements();
-    this.startUpdates();
-  }
-  
-  createContainer() {
-    this.container = document.createXULElement('hbox');
-    this.container.id = 'extended-statusbar';
-    this.container.setAttribute('class', 'statusbar-container');
-    
-    // Position the statusbar
-    const target = StatusbarConfig.position === 'top' 
-      ? document.getElementById('navigator-toolbox')
-      : document.getElementById('browser-bottombox');
-      
-    target.appendChild(this.container);
-  }
-  
-  createElements() {
-    if (StatusbarConfig.showClock) {
-      this.createClock();
-    }
-    
-    if (StatusbarConfig.showMemoryUsage) {
-      this.createMemoryMonitor();
-    }
-    
-    if (StatusbarConfig.showNetworkStatus) {
-      this.createNetworkMonitor();
-    }
-  }
-  
-  createClock() {
-    this.clockElement = document.createXULElement('label');
-    this.clockElement.id = 'statusbar-clock';
-    this.clockElement.setAttribute('class', 'statusbar-item');
-    this.container.appendChild(this.clockElement);
-  }
-  
-  updateClock() {
-    if (!this.clockElement) return;
-    
-    const now = new Date();
-    const format = StatusbarConfig.clockFormat === '12h' 
-      ? { hour12: true }
-      : { hour12: false };
-      
-    const timeString = now.toLocaleTimeString([], {
-      ...format,
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-    
-    this.clockElement.value = timeString;
-  }
-}
-```
+The Home, Library and Logins screens are ordinary privileged pages under `resources/`, registered
+through `utils/chrome.manifest`:
 
-#### Restart Button (`restart_button.uc.js`)
+| Page | Files | Entry points |
+| ---- | ----- | ------------ |
+| Home / new tab | `resources/home/` | `userchrome.home.newtab.enabled`; fork patches `AboutNewTab.sys.mjs` instead. |
+| Library | `resources/library/` | `userchrome.library.page.enabled`. |
+| Logins | `resources/logins/` | `userchrome.logins.page.enabled`. |
 
-Adds a restart button to the toolbar for quick browser restart.
+#### Background modules
 
-```javascript
-class RestartButton {
-  constructor() {
-    this.button = null;
-    this.init();
-  }
-  
-  init() {
-    this.createButton();
-    this.addToToolbar();
-  }
-  
-  createButton() {
-    this.button = document.createXULElement('toolbarbutton');
-    this.button.id = 'restart-button';
-    this.button.setAttribute('class', 'toolbarbutton-1 chromeclass-toolbar-additional');
-    this.button.setAttribute('label', 'Restart');
-    this.button.setAttribute('tooltiptext', 'Restart Firefox');
-    this.button.setAttribute('image', 'chrome://global/skin/icons/reload.svg');
-    
-    this.button.addEventListener('command', () => this.restart());
-  }
-  
-  addToToolbar() {
-    // Add to navigation toolbar by default
-    const navbar = document.getElementById('nav-bar');
-    const urlbar = document.getElementById('urlbar-container');
-    navbar.insertBefore(this.button, urlbar.nextSibling);
-    
-    // Make it customizable
-    CustomizableUI.createWidget({
-      id: 'restart-button',
-      type: 'custom',
-      onBuild: () => this.button
-    });
-  }
-  
-  restart() {
-    const appStartup = Cc["@mozilla.org/toolkit/app-startup;1"]
-      .getService(Ci.nsIAppStartup);
-    appStartup.quit(Ci.nsIAppStartup.eRestart | Ci.nsIAppStartup.eAttemptQuit);
-  }
-}
+`userChromeAgentAuthorSheetLoader.sys.mjs` and `userChromeDevtoolsSheetLoader.sys.mjs` load
+`*.ag.css` / `*.au.css` sheets into browser and devtools windows. They are not `.uc.js` scripts and
+are started by fx-autoconfig's module loader rather than by a UserScript header.
 
-// Initialize when browser is ready
-new RestartButton();
-```
+#### Hotkey caveat (Firefox 161)
 
-#### Tab Context Menu Navigation (`tabContextMenuNavigation.uc.js`)
+`<key>` elements inserted into `mainKeyset` after startup are ignored by Firefox 161. Native keys
+(`Ctrl+T`, `Ctrl+L`, `Ctrl+Shift+H`, …) work, but bindings a script adds at runtime do not: the
+cheat-sheet's `Ctrl+Alt+K`, the QuickTabs `Ctrl+Shift+9`/`F4` pair, and the Quick Tab search
+`Ctrl+Alt+S`. Their panels and menu entries are unaffected. The fork declares these keys statically
+in `browser.xhtml`, which resolves it.
 
-Adds navigation options to the tab context menu.
-
-```javascript
-class TabContextMenuNavigation {
-  constructor() {
-    this.menuItems = [];
-    this.init();
-  }
-  
-  init() {
-    this.createMenuItems();
-    this.addEventListeners();
-  }
-  
-  createMenuItems() {
-    const tabContextMenu = document.getElementById('tabContextMenu');
-    
-    // Add separator
-    const separator = document.createXULElement('menuseparator');
-    separator.id = 'tab-nav-separator';
-    tabContextMenu.appendChild(separator);
-    
-    // Navigate back
-    const backItem = document.createXULElement('menuitem');
-    backItem.id = 'tab-nav-back';
-    backItem.setAttribute('label', 'Go Back');
-    backItem.setAttribute('accesskey', 'B');
-    backItem.addEventListener('command', () => this.navigateBack());
-    tabContextMenu.appendChild(backItem);
-    this.menuItems.push(backItem);
-    
-    // Navigate forward
-    const forwardItem = document.createXULElement('menuitem');
-    forwardItem.id = 'tab-nav-forward';
-    forwardItem.setAttribute('label', 'Go Forward');
-    forwardItem.setAttribute('accesskey', 'F');
-    forwardItem.addEventListener('command', () => this.navigateForward());
-    tabContextMenu.appendChild(forwardItem);
-    this.menuItems.push(forwardItem);
-    
-    // Reload
-    const reloadItem = document.createXULElement('menuitem');
-    reloadItem.id = 'tab-nav-reload';
-    reloadItem.setAttribute('label', 'Reload');
-    reloadItem.setAttribute('accesskey', 'R');
-    reloadItem.addEventListener('command', () => this.reload());
-    tabContextMenu.appendChild(reloadItem);
-    this.menuItems.push(reloadItem);
-  }
-  
-  addEventListeners() {
-    const tabContextMenu = document.getElementById('tabContextMenu');
-    tabContextMenu.addEventListener('popupshowing', (event) => {
-      this.updateMenuItems(event);
-    });
-  }
-  
-  updateMenuItems(event) {
-    const tab = TabContextMenu.contextTab;
-    if (!tab || !tab.linkedBrowser) return;
-    
-    const browser = tab.linkedBrowser;
-    const webNavigation = browser.webNavigation;
-    
-    // Update back button state
-    const backItem = document.getElementById('tab-nav-back');
-    backItem.disabled = !webNavigation.canGoBack;
-    
-    // Update forward button state
-    const forwardItem = document.getElementById('tab-nav-forward');
-    forwardItem.disabled = !webNavigation.canGoForward;
-  }
-  
-  navigateBack() {
-    const tab = TabContextMenu.contextTab;
-    if (tab && tab.linkedBrowser) {
-      tab.linkedBrowser.goBack();
-    }
-  }
-  
-  navigateForward() {
-    const tab = TabContextMenu.contextTab;
-    if (tab && tab.linkedBrowser) {
-      tab.linkedBrowser.goForward();
-    }
-  }
-  
-  reload() {
-    const tab = TabContextMenu.contextTab;
-    if (tab && tab.linkedBrowser) {
-      tab.linkedBrowser.reload();
-    }
-  }
-}
-```
 
 ## Development Patterns
 

@@ -212,7 +212,8 @@ body {
 /* ------------------------------------------------------------ rows */
 
 .panels {
-  max-width: 1100px;
+  /* Four compact cards + gaps + 24px inline padding on each side. */
+  max-width: 1844px;
   margin: 0 auto;
   padding: 16px 24px 64px;
 }
@@ -222,8 +223,8 @@ body {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 10px;
 }
 
 .row {

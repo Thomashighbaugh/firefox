@@ -1,28 +1,32 @@
 #!/usr/bin/env bash
-# demo-record.sh — one command records + converts every feature GIF.
+# demo-record.sh — record + convert feature GIFs from the clean demo profile.
 #
+#   node .opencode/tools/demos/make-demo-profile.mjs
+#   PROFILE=/tmp/opencode/ff-demo .opencode/skills/firefox-chrome-repro/scripts/repro.sh start https://en.wikipedia.org/wiki/Main_Page
+#   ./demo-record.sh --seed     # add sample tabs, tab group, bookmarks, history, fake logins (once)
 #   ./demo-record.sh            # record ALL features
 #   ./demo-record.sh <name>…    # record only the named features
 #   ./demo-record.sh --list     # list feature names
 #
-# For each feature it focuses Firefox, runs a scripted xdotool interaction,
-# records a windowed region with ffmpeg (x11grab), and converts to an
-# optimized looping GIF in .documentation/demos/.
-#
-# Requirements (all present on this machine): ffmpeg, xdotool, gifsicle.
-# Firefox must be running and visible on the active X11 display.
+# Interactions go through the demo profile's command driver
+# (zz_demo_driver.uc.js, written by make-demo-profile.mjs): it runs chrome JS
+# and returns element screen coordinates, and xdotool clicks there. Firefox 161
+# ignores XUL <key>s added after startup, so theme hotkeys can't be sent as
+# key chords. Native Firefox keys (Ctrl+T, Ctrl+W, Ctrl+Shift+H) still are.
 
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DEMO_OUT="$(cd "$HERE/../.." && pwd)/.documentation/demos"
-mkdir -p "$DEMO_OUT/raw"
+DEMO_OUT="$(cd "$HERE/../../.." && pwd)/.github/assets"
+export DEMO_RAW="${DEMO_RAW:-/tmp/opencode/demos/raw}"
+CMD_DIR=/tmp/opencode/demos
+mkdir -p "$DEMO_OUT" "$DEMO_RAW" "$CMD_DIR"
 
-DISP="${DISPLAY:-:1}"
+# Record inside the throwaway Xvfb harness (repro.sh, :99), never the live desktop.
+DISP="${DEMO_DISPLAY:-:99}"
+export DISPLAY="$DISP"
 FPS="${FPS:-15}"
 WIDTH="${WIDTH:-960}"
 
-# ---- catalog -------------------------------------------------------------
-# name | duration_s | interaction function (defined below)
 FEATURES=(
 	vertical_tabs
 	second_sidebar
@@ -32,13 +36,199 @@ FEATURES=(
 	quicktabs
 	quicktabs_search
 	tab_groups
-	restart_button
+	shortcut_cheatsheet
 	animations
 )
+declare -A DUR=(
+	[vertical_tabs]=5 [second_sidebar]=6 [home_page]=6 [library_page]=7
+	[logins_page]=7 [quicktabs]=7 [quicktabs_search]=8 [tab_groups]=6
+	[shortcut_cheatsheet]=7 [animations]=4
+)
+DUR_DEFAULT=6
 
-# ---- helpers --------------------------------------------------------------
+# ---- driver ---------------------------------------------------------------
 
-# Focus the Firefox window; echo its geometry as "WxH+X+Y".
+# drive <js-function-body>: run chrome JS in the demo window, print its result.
+drive() {
+	rm -f "$CMD_DIR/cmd.done"
+	printf '%s' "$1" >"$CMD_DIR/cmd.tmp"
+	mv "$CMD_DIR/cmd.tmp" "$CMD_DIR/cmd.js"
+	for _ in $(seq 1 100); do
+		if [[ -s "$CMD_DIR/cmd.done" ]]; then
+			cat "$CMD_DIR/cmd.done"
+			return 0
+		fi
+		sleep 0.1
+	done
+	echo "[demo] driver timeout (is the demo profile running?)" >&2
+	return 1
+}
+
+# coords_of <js-expression>: screen centre of a chrome element as "X Y".
+coords_of() {
+	drive "const el = $1; if (!el) return 'none';
+		const r = el.getBoundingClientRect(); if (!r.width) return 'none';
+		return Math.round(window.mozInnerScreenX + r.x + r.width / 2) + ' ' +
+			Math.round(window.mozInnerScreenY + r.y + r.height / 2);"
+}
+
+# click_el <js-expression> [button]: move the real pointer there and click.
+click_el() {
+	local xy
+	xy="$(coords_of "$1")"
+	[[ "$xy" =~ ^[0-9]+\ [0-9]+$ ]] || {
+		echo "[demo] element not found: $1 ($xy)" >&2
+		return 1
+	}
+	xdotool mousemove --sync "${xy% *}" "${xy#* }"
+	sleep 0.35
+	xdotool click "${2:-1}"
+}
+
+# hover_el <js-expression>: move the real pointer onto an element, no click.
+hover_el() {
+	local xy
+	xy="$(coords_of "$1")"
+	[[ "$xy" =~ ^[0-9]+\ [0-9]+$ ]] || {
+		echo "[demo] element not found: $1 ($xy)" >&2
+		return 1
+	}
+	xdotool mousemove --sync "${xy% *}" "${xy#* }"
+}
+
+key() {
+	xdotool key --delay 60 "$@"
+	sleep "${KSLEEP:-0.5}"
+}
+type_text() { xdotool type --delay 60 "$*"; }
+load() { drive "gBrowser.selectedBrowser.fixupAndLoadURIString('$1', { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() }); return 'ok';" >/dev/null; }
+
+# ---- seed (not recorded) --------------------------------------------------
+
+SEED_JS=$(
+	cat <<'JS'
+if (Services.prefs.getBoolPref("demo.seeded", false)) return "already seeded";
+const P = Services.scriptSecurityManager.getSystemPrincipal();
+const sites = [
+  ["https://en.wikipedia.org/wiki/Main_Page", "Wikipedia"],
+  ["https://developer.mozilla.org/en-US/", "MDN Web Docs"],
+  ["https://en.wikipedia.org/wiki/Higgs_boson", "Higgs boson"],
+  ["https://en.wikipedia.org/wiki/Large_Hadron_Collider", "Large Hadron Collider"],
+  ["https://www.openstreetmap.org/", "OpenStreetMap"],
+  ["https://archive.org/", "Internet Archive"],
+];
+for (const [url] of sites.slice(1)) gBrowser.addTab(url, { triggeringPrincipal: P });
+for (const [url, title] of sites) {
+  await PlacesUtils.bookmarks.insert({ parentGuid: PlacesUtils.bookmarks.toolbarGuid, url, title });
+}
+await PlacesUtils.history.insertMany(sites.map(([url, title]) => ({ url, title, visits: [{ date: new Date() }] })));
+const LI = Components.Constructor("@mozilla.org/login-manager/loginInfo;1", Ci.nsILoginInfo, "init");
+const logins = [
+  ["https://github.com", "demo-user"],
+  ["https://www.openstreetmap.org", "mapper@example.com"],
+  ["https://archive.org", "reader@example.org"],
+  ["https://news.ycombinator.com", "demo_hn"],
+];
+for (const [origin, user] of logins) {
+  await Services.logins.addLoginAsync(new LI(origin, origin, null, user, "not-a-real-password", "", ""));
+}
+try {
+  gBrowser.addTabGroup([gBrowser.tabs[2], gBrowser.tabs[3]], { label: "Physics", color: "blue", insertBefore: gBrowser.tabs[2] });
+} catch (e) { console.error("demo tab group", e); }
+gBrowser.selectedTab = gBrowser.tabs[0];
+Services.prefs.setBoolPref("demo.seeded", true);
+return "seeded tabs=" + gBrowser.tabs.length;
+JS
+)
+
+# ---- per-feature interactions ---------------------------------------------
+# Each one opens, shows and closes, so the GIF loops cleanly.
+
+# sidebar.visibility is always-show, so the strip stays collapsed (expandOnHover
+# only applies with expand-on-hover). Show tab switching instead.
+act_vertical_tabs() {
+	sleep 0.4
+	click_el "gBrowser.tabs[1]"
+	sleep 1.1
+	click_el "gBrowser.tabs[4]"
+	sleep 1.1
+	click_el "gBrowser.tabs[0]"
+	sleep 0.6
+	hover_el "gBrowser.selectedBrowser"
+}
+act_second_sidebar() {
+	# Real clicks on the web-panel buttons are swallowed while the strip is
+	# collapsed at 43px, so drive the same buttons through their own handler.
+	drive "document.getElementById('sb2-collapse-button')?.click(); return 'ok';" >/dev/null
+	sleep 1
+	drive "document.getElementById('87e30d1f-7854-49f3-95d4-2c2d3d81c83c')?.click(); return 'ok';" >/dev/null
+	sleep 2.5
+	drive "document.getElementById('cc50160a-f530-48d2-854b-5c8d1912f8c0')?.click(); return 'ok';" >/dev/null
+	sleep 2
+	drive "document.getElementById('cc50160a-f530-48d2-854b-5c8d1912f8c0')?.click(); return 'ok';" >/dev/null
+}
+act_home_page() {
+	key ctrl+t
+	sleep 2.5
+	type_text "higgs"
+	sleep 1.2
+	key ctrl+w
+}
+act_library_page() {
+	key ctrl+shift+h
+	sleep 3.5
+	key ctrl+w
+}
+act_logins_page() {
+	drive "ChromeUtils.importESModule('resource://gre/modules/LoginHelper.sys.mjs').LoginHelper.openPasswordManager(window, { entryPoint: 'mainmenu' }); return 'ok';" >/dev/null
+	sleep 4
+	key ctrl+w
+}
+act_quicktabs() {
+	drive "QuickTabs.open('https://en.wikipedia.org/wiki/Higgs_boson', 'Higgs boson'); return 'ok';" >/dev/null
+	sleep 3.5
+	click_el "[...document.querySelectorAll('.quicktab-container .quicktab-button')].find((b) => /close/i.test(b.title || b.getAttribute('tooltiptext') || b.textContent))" ||
+		drive "document.querySelectorAll('.quicktab-container').forEach((c) => c.remove()); return 'ok';" >/dev/null
+}
+act_quicktabs_search() {
+	load "data:text/html,<body style='margin:0;padding:40px;font:40px/1.5 sans-serif'>The Higgs boson is an elementary particle in the Standard Model.</body>"
+	sleep 1.2
+	# Select a phrase, then use the real right-click menu entry.
+	drive "const d = gBrowser.selectedBrowser.contentDocument; const r = d.createRange(); r.selectNodeContents(d.body.firstChild); r.setStart(d.body.firstChild, 4); r.setEnd(d.body.firstChild, 16); d.getSelection().removeAllRanges(); d.getSelection().addRange(r); return 'selected';" >/dev/null
+	sleep 0.5
+	click_el "gBrowser.selectedBrowser" 3
+	sleep 1
+	click_el "(() => { const m = document.getElementById('qt-context-search-menuitem'); return m && !m.hidden && m.getBoundingClientRect().width ? m : null; })()" ||
+		drive "document.getElementById('contentAreaContextMenu')?.hidePopup(); QuickTabsSearch.searchSelection(); return 'ok';" >/dev/null
+	sleep 3
+	drive "document.querySelectorAll('.quicktab-container').forEach((c) => c.remove()); return 'ok';" >/dev/null
+	load "https://en.wikipedia.org/wiki/Main_Page"
+}
+act_tab_groups() {
+	sleep 0.4
+	click_el "document.querySelector('tab-group .tab-group-label')" 3
+	sleep 2.2
+	key Escape
+	sleep 0.6
+	click_el "document.querySelector('tab-group')"
+	sleep 1.4
+}
+act_shortcut_cheatsheet() {
+	click_el "document.getElementById('higgs-shortcut-cheatsheet')"
+	sleep 1.5
+	type_text "tab"
+	sleep 2
+	key Escape
+}
+act_animations() {
+	key ctrl+t
+	sleep 1
+	key ctrl+w
+	sleep 0.6
+}
+
+# ---- recording ------------------------------------------------------------
+
 focus_firefox() {
 	local wid
 	wid="$(xdotool search --onlyvisible --class '[Ff]irefox' | head -1)"
@@ -46,134 +236,58 @@ focus_firefox() {
 		echo "[demo] no Firefox window found on $DISP" >&2
 		return 1
 	}
-	xdotool windowactivate --sync "$wid"
-	xdotool windowraise "$wid" 2>/dev/null || true
+	xdotool windowactivate --sync "$wid" 2>/dev/null || true
 	sleep 0.4
-	# geometry
 	eval "$(xdotool getwindowgeometry --shell "$wid")" # sets X Y WIDTH HEIGHT
 	echo "${WIDTH}x${HEIGHT}+${X}+${Y}"
 }
 
-# record a region for N seconds while $1 runs in the foreground.
-# usage: record_while <name> <dur> <geom> <fn>
 record_while() {
-	local name="$1" dur="$2" geom="$3" fn="$4"
-	local raw="$DEMO_OUT/raw/${name}.mp4"
-	local W H X Y
+	local name="$1" dur="$2" geom="$3" fn="$4" W=1920 H=1080 X=0 Y=0
+	local raw="$DEMO_RAW/${name}.mp4"
 	if [[ "$geom" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]]; then
-		W="${BASH_REMATCH[1]}"
-		H="${BASH_REMATCH[2]}"
-		X="${BASH_REMATCH[3]}"
-		Y="${BASH_REMATCH[4]}"
-	else
-		W=1920
-		H=1080
-		X=0
-		Y=0
+		W="${BASH_REMATCH[1]}" H="${BASH_REMATCH[2]}" X="${BASH_REMATCH[3]}" Y="${BASH_REMATCH[4]}"
 	fi
-
+	# libx264 needs even dimensions.
+	W=$((W / 2 * 2)) H=$((H / 2 * 2))
 	echo "[demo] ▶ $name  (${dur}s, ${W}x${H})"
 	ffmpeg -hide_banner -loglevel error -y \
 		-f x11grab -video_size "${W}x${H}" -framerate 30 \
 		-i "${DISP}+${X},${Y}" -t "$dur" \
 		-c:v libx264 -pix_fmt yuv420p -preset veryfast -crf 20 "$raw" &
 	local pid=$!
-	sleep 0.6     # let ffmpeg start before interacting
-	"$fn" || true # perform the interaction
+	sleep 0.6
+	# Re-focus between clips: an unfocused window swallows the first click.
+	xdotool windowactivate --sync "$(xdotool search --onlyvisible --class '[Ff]irefox' | head -1)" 2>/dev/null || true
+	sleep 0.25
+	"$fn" || echo "[demo] ⚠ interaction for $name reported an error" >&2
 	wait "$pid" || true
+	xdotool mousemove 0 0 2>/dev/null || true
 	"$HERE/to-gif.sh" "$name" "$FPS" "$WIDTH"
 }
 
-key() {
-	xdotool key --delay 60 "$@"
-	sleep "${KSLEEP:-0.5}"
-}
-type_text() { xdotool type --delay 40 "$*"; }
-
-# Click the second-sidebar toggle widget. The sidebar/web-panel shortcut is
-# user-configured (often unset), so we trigger the built-in sidebar toggle key.
-click_sidebar_widget() {
-	key ctrl+b 2>/dev/null || true
-}
-
-# ---- per-feature interactions (hands-off xdotool) -------------------------
-# Bindings verified against the live scripts. Open-then-close gives a clean loop.
-
-act_vertical_tabs() {
-	key ctrl+b
-	sleep 1
-	key ctrl+b
-}
-act_second_sidebar() {
-	click_sidebar_widget
-	sleep 1.2
-	click_sidebar_widget
-}
-act_home_page() {
-	key ctrl+t
-	sleep 1.6
-	key ctrl+w
-}
-act_library_page() {
-	key ctrl+shift+h
-	sleep 1.6
-	key ctrl+w
-}
-act_logins_page() {
-	key ctrl+t
-	type_text "about:logins"
-	key Return
-	sleep 1.8
-	key ctrl+w
-}
-act_quicktabs() {
-	key ctrl+shift+9
-	sleep 1.4
-	key F4
-}
-act_quicktabs_search() {
-	key Escape
-	sleep 0.3
-	key ctrl+alt+s
-	sleep 1.4
-	key F4
-}
-act_tab_groups() {
-	key ctrl+shift+g
-	sleep 1.2
-	key ctrl+shift+g
-}
-act_restart_button() { sleep 0.8; }
-act_animations() {
-	key ctrl+t
-	sleep 0.6
-	key ctrl+w
-	sleep 0.4
-}
-
-# ---- driver ---------------------------------------------------------------
-
-if [[ "${1:-}" == "--list" ]]; then
+case "${1:-}" in
+--list)
 	printf '%s\n' "${FEATURES[@]}"
 	exit 0
-fi
+	;;
+--seed)
+	drive "$SEED_JS"
+	exit 0
+	;;
+esac
+
+for t in ffmpeg xdotool; do command -v "$t" >/dev/null || {
+	echo "$t required" >&2
+	exit 1
+}; done
 
 TARGETS=("$@")
 [[ ${#TARGETS[@]} -gt 0 ]] || TARGETS=("${FEATURES[@]}")
 
-command -v ffmpeg >/dev/null || {
-	echo "ffmpeg required" >&2
-	exit 1
-}
-command -v xdotool >/dev/null || {
-	echo "xdotool required" >&2
-	exit 1
-}
-
 GEOM="$(focus_firefox)" || exit 1
 echo "[demo] recording region: $GEOM on $DISP"
 
-DUR_DEFAULT=6
 for name in "${TARGETS[@]}"; do
 	fn="act_${name}"
 	declare -F "$fn" >/dev/null || {
@@ -181,6 +295,7 @@ for name in "${TARGETS[@]}"; do
 		continue
 	}
 	record_while "$name" "${DUR[$name]:-$DUR_DEFAULT}" "$GEOM" "$fn"
+	sleep 1
 done
 
 echo "[demo] done. GIFs in $DEMO_OUT"

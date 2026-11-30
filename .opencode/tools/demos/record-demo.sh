@@ -9,13 +9,13 @@ NAME="${1:?feature name (used for output filename)}"
 DUR="${2:-8}"
 GEOM="${3:-}"
 
-OUT_DIR="$(cd "$(dirname "$0")/.." && pwd)/../../.documentation/demos"
-RAW_DIR="$OUT_DIR/raw"
+RAW_DIR="${DEMO_RAW:-/tmp/opencode/demos/raw}"
 mkdir -p "$RAW_DIR"
 RAW="$RAW_DIR/${NAME}.mp4"
 
 # DISPLAY + geometry
-DISP="${DISPLAY:-:1}"
+DISP="${DEMO_DISPLAY:-:99}"
+export DISPLAY="$DISP"
 read -r SW SH < <(xdotool getdisplaygeometry)
 
 VF=()

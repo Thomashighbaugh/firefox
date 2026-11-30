@@ -289,8 +289,7 @@ shared motion token pair and ambient hover micro-interactions.
 | Preference Name | Type | Default | Description |
 |----------------|------|---------|-------------|
 | `userchrome.animations.enabled` | boolean | true | Master switch for theme animations (hard kill-switch; also honours `prefers-reduced-motion`) |
-| `userchrome.animations.tabGroupFan` | boolean | true | Radial fan reveal on the tab-group editor colour swatches |
-| `userchrome.animations.speed` | string | `0.45s` | Motion duration used by the fan (written to `--uc-motion-speed`) |
+| `userchrome.animations.speed` | string | `0.45s` | Motion duration (written to `--uc-motion-speed`) |
 
 ### CSS Variables
 

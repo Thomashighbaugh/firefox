@@ -8,10 +8,13 @@ NAME="${1:?feature name}"
 FPS="${2:-15}"
 WIDTH="${3:-960}"
 
-OUT_DIR="$(cd "$(dirname "$0")/.." && pwd)/../../.documentation/demos"
-RAW="$OUT_DIR/raw/${NAME}.mp4"
+# GIFs are committed under .github/assets/; raw clips stay outside the repo.
+OUT_DIR="$(cd "$(dirname "$0")/../../.." && pwd)/.github/assets"
+RAW_DIR="${DEMO_RAW:-/tmp/opencode/demos/raw}"
+mkdir -p "$OUT_DIR" "$RAW_DIR"
+RAW="$RAW_DIR/${NAME}.mp4"
 GIF="$OUT_DIR/${NAME}.gif"
-PALETTE="$OUT_DIR/raw/${NAME}-palette.png"
+PALETTE="$RAW_DIR/${NAME}-palette.png"
 
 [[ -f "$RAW" ]] || {
 	echo "[gif] missing raw recording: $RAW" >&2

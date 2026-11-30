@@ -10,6 +10,9 @@ DISP="${DISP:-:99}"
 GEOM="${GEOM:-1920x1080}"
 OUT="${OUT:-/tmp/opencode}"
 PROBE_OUT="$OUT/probe.txt"
+# Match only the browser do_start launches. A looser "firefox.*$PROFILE" also
+# matches any shell whose command line mentions both, and kills that shell.
+FF_PATTERN="--no-remote -profile ${PROFILE}"
 
 log() { printf '[repro] %s\n' "$*"; }
 
@@ -73,11 +76,11 @@ do_start() {
 	log "launching firefox ($url); log: $OUT/ff.log"
 	DISPLAY="$DISP" setsid firefox --no-remote -profile "$PROFILE" "$url" >"$OUT/ff.log" 2>&1 &
 	sleep 10
-	log "running: $(pgrep -c -f "firefox.*${PROFILE}" || true) process(es)"
+	log "running: $(pgrep -c -f -- "$FF_PATTERN" || true) process(es)"
 }
 
 do_stop() {
-	pkill -f "firefox.*${PROFILE}" 2>/dev/null || true
+	pkill -f -- "$FF_PATTERN" 2>/dev/null || true
 	sleep 1
 	log "stopped"
 }
@@ -123,7 +126,7 @@ probe)
 	shift || true
 	do_probe "${1:-about:blank}"
 	;;
-status) pgrep -af "firefox.*${PROFILE}" || echo "not running" ;;
+status) pgrep -af -- "$FF_PATTERN" || echo "not running" ;;
 *)
 	sed -n '2,3p' "$0"
 	exit 1

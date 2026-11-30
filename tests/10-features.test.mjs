@@ -301,6 +301,23 @@ test("library and logins use the about:addons card grid", () => {
   }
 });
 
+test("logins grid fits four compact cards at the widest viewport", () => {
+  assert.match(loginsCss, /\.panels\s*\{[^}]*max-width:\s*1844px/);
+  assert.match(loginsCss, /\.rows\s*\{[^}]*minmax\(420px,\s*1fr\)/);
+  assert.match(loginsCss, /\.rows\s*\{[^}]*gap:\s*10px/);
+});
+
+test("logins usage filter exposes alerts and drops 90/180-day buckets", () => {
+  const html = fs.readFileSync(`${REPO}/resources/logins/logins.html`, "utf8");
+  assert.match(html, /<option value="alerts">Alerts<\/option>/);
+  assert.match(html, /<option value="never-used">Never used<\/option>/);
+  assert.match(html, /<option value="stale-365">Not used in a year<\/option>/);
+  assert.doesNotMatch(html, /stale-90|stale-180/);
+  assert.match(loginsPage, /LoginBreaches/);
+  assert.match(loginsPage, /ensureAlerts/);
+  assert.match(loginsPage, /case "alerts":/);
+});
+
 test("sidebar More tools panel is wide and distinct from the extensions grid", () => {
   const bo = fs.readFileSync(`${REPO}/CSS/chrome/buttons.css`, "utf8");
   assert.match(bo, /#sidebar-tools-overflow\s*\{[^}]*width:\s*min\(40em/);

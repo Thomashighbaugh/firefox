@@ -618,16 +618,47 @@
   // renamed widget without a slot; move it into the old position once.
   const LEGACY_WIDGET_ID = "higgs-shortcut-cheatsheet";
 
+  // Ask the saved layout directly: CustomizableUI's placement APIs answer
+  // "nothing" for an id nothing has registered, which a renamed widget is not.
+  function findLegacyPlacement() {
+    try {
+      const raw = Services.prefs.getStringPref(
+        "browser.uiCustomization.state",
+        "",
+      );
+      const placements = JSON.parse(raw).placements || {};
+      for (const [area, ids] of Object.entries(placements)) {
+        const position = (ids || []).indexOf(LEGACY_WIDGET_ID);
+        if (position !== -1) return { area, position };
+      }
+    } catch (e) {
+      /* unparseable layout: nothing to migrate */
+    }
+    return null;
+  }
+
   function migrateLegacyPlacement() {
     const CUI = window.CustomizableUI;
     try {
-      const old = CUI.getPlacementOfWidget(LEGACY_WIDGET_ID, false, true);
+      // higgs in the saved layout is itself the once-only signal: once
+      // removed, later passes find nothing and do nothing.
+      const old = findLegacyPlacement();
       if (!old) return;
-      CUI.addWidgetToArea(WIDGET_ID, old.area, old.position);
+      // The old id has nothing registered, so clear it from the layout first;
+      // place the new widget at the same slot afterwards.
       CUI.removeWidgetFromArea(LEGACY_WIDGET_ID);
+      CUI.addWidgetToArea(WIDGET_ID, old.area, old.position);
     } catch (e) {
       console.warn("[ShortcutCheatsheet] legacy placement migration failed", e);
     }
+  }
+
+  // A saved layout entry for a not-yet-registered id can be re-applied after
+  // creation, so run once, after the window has finished startup.
+  function deferSecondPass() {
+    const run = () => migrateLegacyPlacement();
+    window.addEventListener("browser-delayed-startup-finished", run, { once: true });
+    window.setTimeout(run, 1500);
   }
 
   // The widget is browser-global: the first window creates it, later windows
@@ -638,6 +669,8 @@
     const CUI = window.CustomizableUI;
     if (CUI.getWidget(WIDGET_ID)?.provider === CUI.PROVIDER_API) {
       widgetCreated = true;
+      // Reuse across a soft reload: still honour a saved legacy slot.
+      deferSecondPass();
       return;
     }
     try {
@@ -659,7 +692,7 @@
         },
       });
       widgetCreated = true;
-      migrateLegacyPlacement();
+      deferSecondPass();
     } catch (e) {
       // A stale widget from a previous load survives a soft reload.
       widgetCreated = !!window.CustomizableUI.getWidget(WIDGET_ID);

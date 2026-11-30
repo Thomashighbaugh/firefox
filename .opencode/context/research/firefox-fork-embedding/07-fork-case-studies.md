@@ -26,7 +26,7 @@ The universal embed map (repeat per fork):
 
 | Theme artefact | Destination |
 | -------------- | ----------- |
-| `CSS/userChrome.uc.css` + `CSS/chrome/*` + `CSS/common/*` | end of `browser/themes/*/browser.css`, or `Vaporfox-theme.css` + `@import` |
+| `CSS/userChrome.uc.css` + `CSS/chrome/*` + `CSS/common/*` | end of `browser/themes/*/browser.css`, or `vaporfox-theme.css` + `@import` |
 | `CSS/userContent.uc.css` + `CSS/content/*` | the matching built-in page sheet (e.g. `…/mozapps/extensions/aboutaddons.css`) |
 | `JS/*.uc.js` / `*.uc.mjs` | vendored fx-autoconfig loader **or** ported `.sys.mjs` imported from `browser/base/content/browser.js` |
 | prefs (currently AutoConfig/NixOS) | `browser/app/profile/firefox.js` |

@@ -2,9 +2,9 @@
 // @name           Tab Group Color Picker
 // @description    Adds a right-click color picker to Firefox's native tab-group editor swatches to override group accent colors.
 // @include        main
-// @author         Vaporfox Boson (adapted from Better Advanced Tab Groups)
+// @author         Vaporfox (adapted from Better Advanced Tab Groups)
 // @version        1.0.0
-// @homepageURL    https://github.com/ThomasLeonHighbaugh/Vaporfox-boson-firefox-theme
+// @homepageURL    https://github.com/Thomashighbaugh/firefox
 // ==/UserScript==
 
 (function () {

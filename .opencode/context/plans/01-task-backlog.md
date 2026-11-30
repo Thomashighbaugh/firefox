@@ -117,7 +117,7 @@ plus the **Firefox View** elements (hidden tabs, tabs from other devices, recent
 - Chrome window resolved via `window.browsingContext` (same pattern as `about:firefoxview`).
 
 **Original approach (for reference):**
-- Register a privileged page `about:Vaporfox-home` (or `about:newtab` override). Since
+- Register a privileged page `about:vaporfox-home` (or `about:newtab` override). Since
   `browser.newtab.url` is gone, use a bundled WebExtension `chrome_url_overrides.newtab`, **or** patch
   `AboutNewTab.sys.mjs` in the fork (Lane 2).
 - Data sources: `gBrowser.tabs` (incl. hidden), `SyncedTabs.sys.mjs` (other devices),
@@ -160,7 +160,7 @@ view), the **Add to Tab Group** submenu on every Home-page row, and the Groups n
 - **Batch management**: per-row checkbox, select-all (indeterminate), live "N selected", bulk
   delete per view, clear; per-row Open/Delete; search filter.
 - Wiring: `JS/libraryRedirect.uc.js` repoints `#library-button` + app-menu Library entry to the page
-  (pref `userchrome.library.page.enabled`). The fork can register `about:Vaporfox-library` (Lane 2).
+  (pref `userchrome.library.page.enabled`). The fork can register `about:vaporfox-library` (Lane 2).
 
 **Original approach (for reference):**
 - New privileged `about:` page (Lit/React or plain, matching the fork's stack).
@@ -279,7 +279,7 @@ other supported binding mechanism.
   Firefox).
 - Wiring: `JS/loginsRedirect.uc.js` patches `LoginHelper.openPasswordManager` (the single choke
   point for the app-menu Passwords button, context-menu "Manage Passwords", toolbar, autocomplete
-  footers), pref `userchrome.logins.page.enabled`. Fork can register `about:Vaporfox-logins` (Lane 2).
+  footers), pref `userchrome.logins.page.enabled`. Fork can register `about:vaporfox-logins` (Lane 2).
 
 **Acceptance:** all sections functional; batch select/delete/export works; export→import round-trips;
 reveal/export prompt for OS/primary auth; stock about:logins reachable when the pref is off.

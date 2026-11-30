@@ -1,5 +1,5 @@
 ---
-title: "Embedding the Vaporfox Boson theme + userChrome.js into a Firefox fork"
+title: "Embedding the Vaporfox theme + userChrome.js into a Firefox fork"
 type: research
 tags: [firefox-fork, build-system, userchrome, autoconfig, artifact-build, theming, jar-mn, omnijar, mozconfig, prefs, packaging]
 created: 2026-10-11
@@ -61,7 +61,7 @@ via `extraPrefsFiles`, and the profile `chrome/` is symlinked to this repo.
 ## Recommendation
 
 - **Personal / ship-nothing:** stay on path A (current NixOS overlay). Cost: the `!important` layer.
-- **Distributable fork:** path B with artifact builds — additive `Vaporfox-theme.css` + one-line
+- **Distributable fork:** path B with artifact builds — additive `vaporfox-theme.css` + one-line
   `@import` in `browser.css`, patch the target `about:*` sheets in place, port/vendor the JS,
   prefs into `firefox.js`. See §01/§02/§03/§04.
 

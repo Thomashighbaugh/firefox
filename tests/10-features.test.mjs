@@ -265,7 +265,7 @@ test("shortcut cheatsheet includes second-sidebar bindings from prefs", () => {
 
 test("shortcut cheatsheet adds a toolbar button and a searchable panel", () => {
   assert.match(scs, /CustomizableUI\.createWidget/);
-  assert.match(scs, /Vaporfox-shortcut-cheatsheet-panel/);
+  assert.match(scs, /vaporfox-shortcut-cheatsheet-panel/);
   assert.match(scs, /addEventListener\("input", renderList\)/);
   assert.match(scs, /openPopup/);
 });

@@ -68,8 +68,9 @@ drive() {
 coords_of() {
 	drive "const el = $1; if (!el) return 'none';
 		const r = el.getBoundingClientRect(); if (!r.width) return 'none';
-		return Math.round(window.mozInnerScreenX + r.x + r.width / 2) + ' ' +
-			Math.round(window.mozInnerScreenY + r.y + r.height / 2);"
+		const s = window.devicePixelRatio || 1;
+		return Math.round((window.mozInnerScreenX + r.x + r.width / 2) * s) + ' ' +
+			Math.round((window.mozInnerScreenY + r.y + r.height / 2) * s);"
 }
 
 # click_el <js-expression> [button]: move the real pointer there and click.
@@ -101,13 +102,22 @@ key() {
 	sleep "${KSLEEP:-0.5}"
 }
 type_text() { xdotool type --delay 60 "$*"; }
-load() { drive "gBrowser.selectedBrowser.fixupAndLoadURIString('$1', { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() }); return 'ok';" >/dev/null; }
+# Template literal: data: URLs in the acts contain single quotes.
+load() { drive "gBrowser.selectedBrowser.fixupAndLoadURIString(\`$1\`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() }); return 'ok';" >/dev/null; }
 
 # ---- seed (not recorded) --------------------------------------------------
 
 SEED_JS=$(
 	cat <<'JS'
-if (Services.prefs.getBoolPref("demo.seeded", false)) return "already seeded";
+if (Services.prefs.getBoolPref("demo.seeded", false)) {
+  // A profile rebuild keeps prefs but drops the session, so restore the group.
+  if (!gBrowser.tabGroups?.length && gBrowser.tabs.length > 3) {
+    gBrowser.addTabGroup([gBrowser.tabs[2], gBrowser.tabs[3]], { label: "Physics", color: "blue", insertBefore: gBrowser.tabs[2] });
+    gBrowser.selectedTab = gBrowser.tabs[0];
+    return "already seeded; restored tab group";
+  }
+  return "already seeded";
+}
 const P = Services.scriptSecurityManager.getSystemPrincipal();
 const sites = [
   ["https://en.wikipedia.org/wiki/Main_Page", "Wikipedia"],
@@ -159,8 +169,8 @@ act_vertical_tabs() {
 act_second_sidebar() {
 	# Real clicks on the web-panel buttons are swallowed while the strip is
 	# collapsed at 43px, so drive the same buttons through their own handler.
-	drive "document.getElementById('sb2-collapse-button')?.click(); return 'ok';" >/dev/null
-	sleep 1
+	# reset_state has already made the strip visible; never toggle it here.
+	sleep 0.6
 	drive "document.getElementById('87e30d1f-7854-49f3-95d4-2c2d3d81c83c')?.click(); return 'ok';" >/dev/null
 	sleep 2.5
 	drive "document.getElementById('cc50160a-f530-48d2-854b-5c8d1912f8c0')?.click(); return 'ok';" >/dev/null
@@ -193,10 +203,16 @@ act_quicktabs() {
 act_quicktabs_search() {
 	load "data:text/html,<body style='margin:0;padding:40px;font:40px/1.5 sans-serif'>The Higgs boson is an elementary particle in the Standard Model.</body>"
 	sleep 1.2
-	# Select a phrase, then use the real right-click menu entry.
-	drive "const d = gBrowser.selectedBrowser.contentDocument; const r = d.createRange(); r.selectNodeContents(d.body.firstChild); r.setStart(d.body.firstChild, 4); r.setEnd(d.body.firstChild, 16); d.getSelection().removeAllRanges(); d.getSelection().addRange(r); return 'selected';" >/dev/null
-	sleep 0.5
-	click_el "gBrowser.selectedBrowser" 3
+	# The page is remote (contentDocument is null), so select with the real
+	# pointer: double-click the word "Higgs" on the first text line.
+	local xy
+	sleep 0.6
+	xy="$(drive "const s = window.devicePixelRatio || 1; const r = gBrowser.selectedBrowser.getBoundingClientRect(); return Math.round((window.mozInnerScreenX + r.x + 170) * s) + ' ' + Math.round((window.mozInnerScreenY + r.y + 70) * s);")"
+	xdotool mousemove --sync "${xy% *}" "${xy#* }"
+	sleep 0.3
+	xdotool click --repeat 2 --delay 90 1
+	sleep 0.6
+	xdotool click 3
 	sleep 1
 	click_el "(() => { const m = document.getElementById('qt-context-search-menuitem'); return m && !m.hidden && m.getBoundingClientRect().width ? m : null; })()" ||
 		drive "document.getElementById('contentAreaContextMenu')?.hidePopup(); QuickTabsSearch.searchSelection(); return 'ok';" >/dev/null
@@ -210,11 +226,12 @@ act_tab_groups() {
 	sleep 2.2
 	key Escape
 	sleep 0.6
-	click_el "document.querySelector('tab-group')"
+	# <tab-group> is display:contents (0x0); the label is the clickable target.
+	click_el "document.querySelector('tab-group .tab-group-label')"
 	sleep 1.4
 }
 act_shortcut_cheatsheet() {
-	click_el "document.getElementById('higgs-shortcut-cheatsheet')"
+	click_el "document.getElementById('vaporfox-shortcut-cheatsheet')"
 	sleep 1.5
 	type_text "tab"
 	sleep 2
@@ -242,8 +259,35 @@ focus_firefox() {
 	echo "${WIDTH}x${HEIGHT}+${X}+${Y}"
 }
 
+# reset_state: run before every clip (not recorded). Closes feature-page tabs
+# left by earlier clips, selects the first tab, closes Quick Tabs and popups,
+# and makes sure the second-sidebar strip is on-screen.
+RESET_JS=$(
+	cat <<'JS'
+for (const t of [...gBrowser.tabs]) {
+  const s = t.linkedBrowser?.currentURI?.spec ?? "";
+  if (/^chrome:\/\/userchrome\/content\/(library|logins)\//.test(s) || s.startsWith("data:")) gBrowser.removeTab(t);
+}
+document.querySelectorAll(".quicktab-container").forEach((c) => c.remove());
+document.querySelectorAll("menupopup, panel").forEach((p) => { if (p.state === "open") p.hidePopup?.(); });
+gBrowser.selectedTab = gBrowser.tabs[0];
+const m = document.getElementById("sb2-main");
+if (m && m.getBoundingClientRect().x >= window.innerWidth - 1) document.getElementById("sb2-collapse-button")?.click();
+return "strip x=" + Math.round(m?.getBoundingClientRect().x ?? -1) + " inner=" + Math.round(window.innerWidth);
+JS
+)
+reset_state() {
+	local r
+	drive "$RESET_JS" >/dev/null
+	sleep 0.8
+	# Check again after the collapse animation; warn if the strip is still hidden.
+	r="$(drive "const m = document.getElementById('sb2-main'); const x = m?.getBoundingClientRect().x ?? 9999; return x < window.innerWidth - 1 ? 'visible' : 'HIDDEN';")"
+	[[ "$r" == visible ]] || echo "[demo] ⚠ second-sidebar strip still hidden before clip" >&2
+}
+
 record_while() {
 	local name="$1" dur="$2" geom="$3" fn="$4" W=1920 H=1080 X=0 Y=0
+	reset_state
 	local raw="$DEMO_RAW/${name}.mp4"
 	if [[ "$geom" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]]; then
 		W="${BASH_REMATCH[1]}" H="${BASH_REMATCH[2]}" X="${BASH_REMATCH[3]}" Y="${BASH_REMATCH[4]}"

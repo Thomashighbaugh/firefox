@@ -1,6 +1,6 @@
 # Browser Compatibility
 
-Comprehensive guide to Firefox version compatibility and platform support for the Vaporfox Boson Firefox Theme.
+Comprehensive guide to Firefox version compatibility and platform support for the Vaporfox Firefox Theme.
 
 ## Firefox Version Support
 

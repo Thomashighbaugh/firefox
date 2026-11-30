@@ -8,7 +8,7 @@ updated: 2026-10-12
 
 # 13 — Implementing a "Lane 1" dev loop (≈1 s, no rebuild)
 
-What Gjoa's **Lane 1** actually is, and what the Vaporfox Boson equivalent would look like.
+What Gjoa's **Lane 1** actually is, and what the Vaporfox equivalent would look like.
 Read with [12-special-attention.md](12-special-attention.md) §12.3.
 
 ---
@@ -55,7 +55,7 @@ is **user origin** (needs `!important`) and needs AutoConfig for the JS. Lane 1 
 ```
                      ┌─────────────────────────────────────────────┐
   edit ──► Vaporfox sync │  dist/chrome/{JS,CSS,resources}              │
-                     │   └─ symlink ─► <objdir>/dist/bin/Vaporfox-dev/ │  (writable)
+                     │   └─ symlink ─► <objdir>/dist/bin/vaporfox-dev/ │  (writable)
                      └─────────────────────────────────────────────┘
                                         │  read at startup (dev mode)
                                         ▼
@@ -77,7 +77,7 @@ Sketched behaviour:
 
 ```js
 // runs once at startup (registered from BrowserGlue) + per window
-const DEV = PathUtils.join(Services.dirsvc.get("XREExeF", Ci.nsIFile).path, "..", "Vaporfox-dev");
+const DEV = PathUtils.join(Services.dirsvc.get("XREExeF", Ci.nsIFile).path, "..", "vaporfox-dev");
 const loadFrom = (await IOUtils.exists(DEV)) ? DEV : "chrome://Vaporfox/content";
 
 // per browser window: inject JS, honour the theme's @include/@onlyonce headers
@@ -112,7 +112,7 @@ Services.obs.addObserver(win => {
 ```
 
 ```diff
-# patches/0002-browser-glue-import-Vaporfox-loader.patch
+# patches/0002-browser-glue-import-vaporfox-loader.patch
    setTimeout: "resource://gre/modules/Timer.sys.mjs",
 +  VaporfoxLoader: "resource:///modules/VaporfoxLoader.sys.mjs",
 ```
@@ -124,7 +124,7 @@ Plus `src/browser/components/Vaporfox/moz.build` and `jar.mn` (mirror Midori/Gjo
 
 ```bash
 #!/usr/bin/env bash
-# Vaporfox — Lane 1 dev loop for the Vaporfox Boson theme
+# Vaporfox — Lane 1 dev loop for the Vaporfox theme
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 OBJ="$REPO/engine/obj-x86_64-pc-linux-gnu/dist/bin"
 BIN="$OBJ/Vaporfox"          # or firefox
@@ -135,9 +135,9 @@ case "${1:-}" in
     cp -r "$REPO"/CSS/*   "$REPO/dist/chrome/CSS/"
     cp -r "$REPO"/resources/* "$REPO/dist/chrome/resources/"
     date +%s%N > "$REPO/dist/chrome/.stamp"                        # loader watches this
-    rm -rf "$OBJ/Vaporfox-dev"; ln -s "$REPO/dist/chrome" "$OBJ/Vaporfox-dev"
+    rm -rf "$OBJ/vaporfox-dev"; ln -s "$REPO/dist/chrome" "$OBJ/vaporfox-dev"
     echo "✓ synced ($(du -sh "$REPO/dist/chrome" | cut -f1))" ;;
-  hotreload) HIGGS_DEV_LOADER=1 exec "$BIN" "$@" ;;               # relaunch, ~1 s
+  hotreload) VAPORFOX_DEV_LOADER=1 exec "$BIN" "$@" ;;               # relaunch, ~1 s
   watch)  while inotifywait -rq -e modify,create,delete "$REPO/JS" "$REPO/CSS"; do "$0" sync; done ;;
   build)  (cd "$REPO/engine" && ./mach build faster) ;;           # Lane 2
   *) echo "usage: Vaporfox {sync|hotreload|watch|build}"; exit 1 ;;
@@ -188,11 +188,11 @@ changes constantly — put the fast-changing parts in Lane 1, the stable subsyst
 ## 13.6 Security (don't skip this)
 
 Lane 1 moves the loader from an **install-dir AutoConfig** (system principal, user-writable install
-root) to a **baked loader reading `<install_root>/Vaporfox-dev/`**:
+root) to a **baked loader reading `<install_root>/vaporfox-dev/`**:
 
-- Gate dev mode behind an **env var** (`HIGGS_DEV_LOADER=1`) exactly like Gjoa's `GJOA_DEV_LOADER`,
+- Gate dev mode behind an **env var** (`VAPORFOX_DEV_LOADER=1`) exactly like Gjoa's `GJOA_DEV_LOADER`,
   so a production install can't accidentally load a dev dir.
-- In production the install root is root-owned, so only root can create `Vaporfox-dev/` — same trust
+- In production the install root is root-owned, so only root can create `vaporfox-dev/` — same trust
   boundary Gjoa documents.
 - If you keep any loader, adopt **Palefox's hash-pinning** (`firefox-pin.json` + a generated
   bootstrap) so a local write can't silently change what the loader executes (see §12.2).

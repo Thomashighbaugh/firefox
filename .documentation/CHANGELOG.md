@@ -1,4 +1,4 @@
-# Changelog - Vaporfox Boson Firefox Theme
+# Changelog - Vaporfox Firefox Theme
 
 All notable changes to this project will be documented in this file.
 
@@ -9,6 +9,10 @@ All notable changes to this project will be documented in this file.
 - Most recent changes at the top
 
 ## Changes
+
+- **2026-11-30 19:45** [Library / Logins / Shortcuts / Tab groups / Demos] Library and Logins redirects now select the tab they open; before, the page opened in a background tab. The shortcut cheat-sheet runs in every window, creates its toolbar widget once, no longer destroys it when a window closes, routes clicks through `ownerDocument.defaultView` (`ownerGlobal` is undefined on the widget node, so clicks did nothing), and moves the pre-rebrand `higgs-shortcut-cheatsheet` placement to the new ID. Tab-group editor menu buttons get icons. Demo recorder: resets state before each clip (sidebar strip visible, leftover Library/Logins/data: tabs and Quick Tabs closed), scales click coordinates by `devicePixelRatio`, clicks the tab-group label (the `<tab-group>` element is `display: contents`), selects text with the real pointer on remote pages, quotes `load()` URLs with a template literal, and `--seed` restores a missing tab group. Re-recorded the Logins, Library, QuickTabs, Quick Tab search, cheat-sheet, tab-groups and second-sidebar GIFs.
+
+- **2026-11-30 19:14** [Branding] Finished the Vaporfox rebrand: removed the leftover "Vaporfox" strings, lowercased the shortcut cheat-sheet IDs, classes and CSS variables to `vaporfox-shortcut-*` / `--vaporfox-shortcut-*`, renamed the package to `vaporfox-firefox-theme`, pointed script `@homepageURL` headers at the real repository, and updated the demo recorder and dev-loader notes to match.
 
 - **2026-11-30 13:10** [Docs / Demos] **Every feature now has a recorded demo, and the JS reference matches the code.** Added `make-demo-profile.mjs`, which builds a clean demo profile from the real one (extensions, toolbar/statusbar layout, second-sidebar settings, theme) while dropping history, bookmarks, cookies, logins, sessions, form data, sync identity and 120 path/identity prefs; the 12 personal web panels are replaced with 6 public ones that reuse the original uuids so the sidebar layout is unchanged. `demo-record.sh` now records inside the Xvfb harness (`:99`), drives features through a demo-only command driver (Firefox 161 ignores runtime `<key>`s), seeds sample tabs/group/bookmarks/history/logins, and writes GIFs to `.github/assets/` with raw clips outside the repo. Ten GIFs recorded and linked from the README. Fixed the recorder path bug (raw and output dirs diverged), the unset `DUR` array under `set -u`, and `repro.sh stop` pkill matching its own shell. `javascript-modules.md` replaces 236 lines of stale sample code with a verified table of all 25 scripts and their real prefs; `preferences.md` drops the removed `userchrome.animations.tabGroupFan`; README gains the Logins page, tab groups, split view and status bar, and a corrected structure block. Tests 71/71.
 

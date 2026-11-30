@@ -3,7 +3,6 @@
 // @description    Searchable panel listing every active browser, QuickTabs and
 //                 second-sidebar shortcut. Adds a toolbar button and Ctrl+Alt+K.
 // @include        main
-// @onlyonce
 // ==/UserScript==
 
 // The shortcut registry is the single owner of binding metadata. It enumerates:
@@ -24,10 +23,10 @@
 
   const PREF_ENABLED = "userchrome.shortcuts.button";
   const PREF_HOTKEY = "userchrome.shortcuts.hotkey";
-  const WIDGET_ID = "Vaporfox-shortcut-cheatsheet";
-  const PANEL_ID = "Vaporfox-shortcut-cheatsheet-panel";
-  const KEY_ID = "Vaporfox-shortcut-cheatsheet-key";
-  const SEARCH_ID = "Vaporfox-shortcut-cheatsheet-search";
+  const WIDGET_ID = "vaporfox-shortcut-cheatsheet";
+  const PANEL_ID = "vaporfox-shortcut-cheatsheet-panel";
+  const KEY_ID = "vaporfox-shortcut-cheatsheet-key";
+  const SEARCH_ID = "vaporfox-shortcut-cheatsheet-search";
   const XHTML_NS = "http://www.w3.org/1999/xhtml";
   const DEFAULT_HOTKEY = "Ctrl+Alt+K";
 
@@ -139,7 +138,7 @@
   /* ------------------------------- naming ---------------------------------- */
 
   const KEY_OVERRIDES = {
-    "Vaporfox-shortcut-cheatsheet-key": {
+    "vaporfox-shortcut-cheatsheet-key": {
       name: "Open shortcut cheat-sheet",
       category: "Interface",
     },
@@ -482,15 +481,15 @@
       if (!matchesQuery(entry, query)) continue;
       if (entry.category !== lastCategory) {
         lastCategory = entry.category;
-        const header = makeLabel(entry.category, "Vaporfox-shortcut-category");
+        const header = makeLabel(entry.category, "vaporfox-shortcut-category");
         listBox.appendChild(header);
       }
       const row = document.createXULElement("hbox");
-      row.className = "Vaporfox-shortcut-row";
+      row.className = "vaporfox-shortcut-row";
       row.setAttribute("tabindex", "0");
       row.setAttribute("role", "button");
-      row.appendChild(makeLabel(entry.name, "Vaporfox-shortcut-name"));
-      row.appendChild(makeLabel(entry.keys || "—", "Vaporfox-shortcut-keys"));
+      row.appendChild(makeLabel(entry.name, "vaporfox-shortcut-name"));
+      row.appendChild(makeLabel(entry.keys || "—", "vaporfox-shortcut-keys"));
       row.addEventListener("click", () => invokeEntry(entry));
       row.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -541,7 +540,7 @@
     panel.setAttribute("noautofocus", "false");
 
     const body = document.createXULElement("vbox");
-    body.className = "Vaporfox-shortcut-body";
+    body.className = "vaporfox-shortcut-body";
 
     searchInput = document.createElementNS(XHTML_NS, "input");
     searchInput.id = SEARCH_ID;
@@ -549,24 +548,24 @@
     searchInput.setAttribute("placeholder", "Search shortcuts…");
     searchInput.setAttribute("autocomplete", "off");
     searchInput.setAttribute("spellcheck", "false");
-    searchInput.className = "Vaporfox-shortcut-search";
+    searchInput.className = "vaporfox-shortcut-search";
     searchInput.addEventListener("input", renderList);
 
     const scroll = document.createXULElement("scrollbox");
-    scroll.className = "Vaporfox-shortcut-scroll";
+    scroll.className = "vaporfox-shortcut-scroll";
     scroll.setAttribute("flex", "1");
     scroll.setAttribute("orient", "vertical");
 
     listBox = document.createXULElement("vbox");
-    listBox.className = "Vaporfox-shortcut-list";
+    listBox.className = "vaporfox-shortcut-list";
     scroll.appendChild(listBox);
 
-    emptyLabel = makeLabel("No matching shortcuts", "Vaporfox-shortcut-empty");
+    emptyLabel = makeLabel("No matching shortcuts", "vaporfox-shortcut-empty");
     emptyLabel.hidden = true;
 
     const footer = document.createXULElement("hbox");
-    footer.className = "Vaporfox-shortcut-footer";
-    countLabel = makeLabel("", "Vaporfox-shortcut-count");
+    footer.className = "vaporfox-shortcut-footer";
+    countLabel = makeLabel("", "vaporfox-shortcut-count");
     footer.appendChild(countLabel);
 
     body.appendChild(searchInput);
@@ -615,23 +614,52 @@
 
   /* -------------------------------- toolbar -------------------------------- */
 
+  // Pre-rebrand ID. Saved toolbar layouts still reference it, which leaves the
+  // renamed widget without a slot; move it into the old position once.
+  const LEGACY_WIDGET_ID = "higgs-shortcut-cheatsheet";
+
+  function migrateLegacyPlacement() {
+    const CUI = window.CustomizableUI;
+    try {
+      const old = CUI.getPlacementOfWidget(LEGACY_WIDGET_ID, false, true);
+      if (!old) return;
+      CUI.addWidgetToArea(WIDGET_ID, old.area, old.position);
+      CUI.removeWidgetFromArea(LEGACY_WIDGET_ID);
+    } catch (e) {
+      console.warn("[ShortcutCheatsheet] legacy placement migration failed", e);
+    }
+  }
+
+  // The widget is browser-global: the first window creates it, later windows
+  // reuse it. Clicks are routed to the window that owns the clicked node, so
+  // the widget never holds a closure over a window that may have closed.
   function installWidget() {
     if (widgetCreated) return;
+    const CUI = window.CustomizableUI;
+    if (CUI.getWidget(WIDGET_ID)?.provider === CUI.PROVIDER_API) {
+      widgetCreated = true;
+      return;
+    }
     try {
       window.CustomizableUI.createWidget({
         id: WIDGET_ID,
         type: "button",
-        defaultArea: window.CustomizableUI.AREA_NAVBAR,
+        defaultArea: CUI.AREA_NAVBAR,
         removable: true,
         label: "Shortcut cheat-sheet",
         tooltiptext: "Shortcut cheat-sheet",
         onCreated: (node) => {
-          widgetNode = node;
-          node.classList.add("Vaporfox-shortcut-button");
+          node.classList.add("vaporfox-shortcut-button");
         },
-        onClick: () => togglePanel(widgetNode || document.getElementById(WIDGET_ID)),
+        onClick: (event) => {
+          const node = event.target.closest?.(`#${WIDGET_ID}`) || event.target;
+          // ownerGlobal is not exposed on this node; defaultView always is.
+          const win = node.ownerDocument?.defaultView;
+          win?.VaporfoxShortcuts?.toggle(node);
+        },
       });
       widgetCreated = true;
+      migrateLegacyPlacement();
     } catch (e) {
       // A stale widget from a previous load survives a soft reload.
       widgetCreated = !!window.CustomizableUI.getWidget(WIDGET_ID);
@@ -774,6 +802,9 @@
     open(node) {
       return openPanel(node);
     },
+    toggle(node) {
+      return togglePanel(node || document.getElementById(WIDGET_ID));
+    },
     get panelId() {
       return PANEL_ID;
     },
@@ -817,7 +848,8 @@
       }
       clearTimeout(refreshTimer);
       panel?.remove();
-      removeWidget();
+      // Do not destroy the widget here: it is shared by every window, and
+      // destroying it on one window's close removes the button everywhere.
       hotkeyEl?.remove();
       delete window.VaporfoxShortcuts;
     },

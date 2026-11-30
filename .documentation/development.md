@@ -1,6 +1,6 @@
 # Development Guide
 
-Comprehensive guide for developers working on the Vaporfox Boson Firefox Theme.
+Comprehensive guide for developers working on the Vaporfox Firefox Theme.
 
 ## Development Environment Setup
 

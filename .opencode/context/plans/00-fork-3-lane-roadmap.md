@@ -29,15 +29,15 @@ Rule (from Gjoa): *"choose the cheapest lane that owns the behaviour — ask 'ca
 before any source patch."* Release is **not a lane** — it is CI-built on a tag.
 
 **Lane 1 mechanism (recap):** a tiny `VaporfoxLoader.sys.mjs` baked once into `omni.ja` (Lane 2) reads
-`<install_root>/Vaporfox-dev/` (symlinked to `dist/chrome/`) and injects scripts/CSS; production falls
+`<install_root>/vaporfox-dev/` (symlinked to `dist/chrome/`) and injects scripts/CSS; production falls
 back to `chrome://Vaporfox/content/`. See file 13 for the loader sketch + `bin/Vaporfox` CLI.
 
-## 00.3 Open decision — Branding (retire "Vaporfox Boson")
+## 00.3 Open decision — Branding (retire "Vaporfox")
 
 The fork needs its own identity (Gjoa has `gjoa.json` + `configs/branding/` + `browser/branding/<name>/`).
 
 To decide:
-- **Name** (retire "Vaporfox Boson" — too long, and "Vaporfox" alone collides with the physics joke). Criteria:
+- **Name** (retire "Vaporfox" — too long, and "Vaporfox" alone collides with the physics joke). Criteria:
   short (≤ 8 chars), pronounceable, no existing browser collision, nameable `appId`/`binaryName`.
 - **Files to create:** `Vaporfox.json` (rename `name/binaryName/appId/vendor/displayVersion/branding/urls`
   — mirror `gjoa.json`), `configs/branding/<name>/{content,branding.nsi,icons}`, and

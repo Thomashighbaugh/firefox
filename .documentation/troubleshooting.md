@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-Comprehensive troubleshooting guide for the Vaporfox Boson Firefox Theme.
+Comprehensive troubleshooting guide for the Vaporfox Firefox Theme.
 
 ## Common Issues and Solutions
 

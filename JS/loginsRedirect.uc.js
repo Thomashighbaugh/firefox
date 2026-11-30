@@ -29,7 +29,8 @@
         return;
       }
     }
-    gBrowser.addTab(PAGE, { triggeringPrincipal: SYSTEM });
+    gBrowser.selectedTab = gBrowser.addTab(PAGE, { triggeringPrincipal: SYSTEM });
+    window.focus();
   }
 
   function patch() {

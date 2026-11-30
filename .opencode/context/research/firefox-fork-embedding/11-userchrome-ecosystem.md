@@ -11,7 +11,7 @@ updated: 2026-10-11
 The `github.com/stars/Thomashighbaugh` list **`firefox-modification`** (97 repos, "modification of
 Firefox's interface using either officially condoned or passively discouraged means") pulled in full.
 Most are **userChrome CSS themes / `.uc.js` script collections / tooling** — i.e. exactly the domain
-of this theme — rather than full forks. Categorised, with a **relevance** flag for Vaporfox Boson
+of this theme — rather than full forks. Categorised, with a **relevance** flag for Vaporfox
 (`CSS/chrome/*` + `CSS/common/*` + `JS/*.uc.js` via fx-autoconfig).
 
 Legend: ★ = directly relevant prior art · ◐ = partial/reference · ○ = adjacent.
@@ -122,7 +122,7 @@ Legend: ★ = directly relevant prior art · ◐ = partial/reference · ○ = ad
 
 ---
 
-## What this list changes for Vaporfox Boson
+## What this list changes for Vaporfox
 
 1. **Direct prior art to mine/compare:**
    - **Lepton** (`black7375/Firefox-UI-Fix`) — SCSS build pipeline; the base Floorp ships. If the

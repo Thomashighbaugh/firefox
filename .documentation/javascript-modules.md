@@ -1,6 +1,6 @@
 # JavaScript Modules Documentation
 
-Complete guide to the JavaScript module system in the Vaporfox Boson Firefox Theme.
+Complete guide to the JavaScript module system in the Vaporfox Firefox Theme.
 
 ## Architecture Overview
 

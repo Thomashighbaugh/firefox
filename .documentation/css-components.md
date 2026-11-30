@@ -1,6 +1,6 @@
 # CSS Components Documentation
 
-Comprehensive guide to the CSS component system used in the Vaporfox Boson Firefox Theme.
+Comprehensive guide to the CSS component system used in the Vaporfox Firefox Theme.
 
 ## Architecture Overview
 

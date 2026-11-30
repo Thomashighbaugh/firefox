@@ -1,5 +1,5 @@
 ---
-title: "Vaporfox Boson — Coding Conventions"
+title: "Vaporfox — Coding Conventions"
 type: entity
 tags: [firefox-theme, conventions, coding-style, naming]
 created: 2026-07-19
@@ -7,7 +7,7 @@ updated: 2026-07-19
 status: active
 ---
 
-# Coding Conventions: Vaporfox Boson Firefox Theme
+# Coding Conventions: Vaporfox Firefox Theme
 
 ## File Naming
 

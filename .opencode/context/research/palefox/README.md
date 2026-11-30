@@ -171,11 +171,11 @@ bun run test:integration  # Tier 3 Marionette tests
 
 ---
 
-## Relevance to Vaporfox Boson Firefox Theme
+## Relevance to Vaporfox Firefox Theme
 
-Palefox is a **competing/complementary project** to the Vaporfox Boson Firefox Theme in this repo. Key differences:
+Palefox is a **competing/complementary project** to the Vaporfox Firefox Theme in this repo. Key differences:
 
-| Aspect | Vaporfox Boson | Palefox |
+| Aspect | Vaporfox | Palefox |
 |--------|-------------|---------|
 | Approach | CSS + userChrome.js scripts | TypeScript → compiled .uc.js |
 | Sidebar | Second sidebar system (Vivaldi/Floorp-style web panels) | Tree tabs with vim keybindings |
@@ -185,13 +185,13 @@ Palefox is a **competing/complementary project** to the Vaporfox Boson Firefox T
 | Language | CSS + JS (.uc.js) | TypeScript (compiled to .uc.js) |
 | Architecture | Modular CSS + standalone scripts | Factory pattern with adapter layers |
 
-Palefox's **theming approach** (custom `--pfx-*` palette, shielding against Firefox theme variable leaks, `light-dark()` for system scheme) is directly applicable to Vaporfox Boson. The **compact mode state machine** and **sidebar button** patterns are also worth studying.
+Palefox's **theming approach** (custom `--pfx-*` palette, shielding against Firefox theme variable leaks, `light-dark()` for system scheme) is directly applicable to Vaporfox. The **compact mode state machine** and **sidebar button** patterns are also worth studying.
 
 ---
 
-## Key Lessons for Vaporfox Boson
+## Key Lessons for Vaporfox
 
-1. **Theme variable shielding** — Palefox stamps over every Firefox theme variable to prevent GTK transparency leaks. Vaporfox Boson could adopt a similar `--hb-*` palette approach.
+1. **Theme variable shielding** — Palefox stamps over every Firefox theme variable to prevent GTK transparency leaks. Vaporfox could adopt a similar `--hb-*` palette approach.
 2. **Factory pattern** — Palefox's INTERFACE/IMPLEMENTATION split in factory modules is a clean pattern for complex JS modules.
 3. **Firefox adapter layer** — Abstracting raw chrome globals behind typed wrappers makes the codebase more resilient to Firefox API changes.
 4. **Compact mode** — Palefox's compact mode state machine (autohide sidebar, spring animation, left-edge hover) is a reference implementation.

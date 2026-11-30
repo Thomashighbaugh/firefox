@@ -445,6 +445,44 @@ tab-group[collapsed] > .tabbrowser-tab {
 }
 
 /*=====================================================================
+============ T A B   G R O U P   E D I T O R   M E N U =================
+======================================================================*/
+
+/* The stock editor buttons ship without icons; give them the same
+   context-fill treatment as the app menu. */
+.tab-group-editor-panel .subviewbutton > .toolbarbutton-icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  -moz-context-properties: fill;
+  margin-inline: 0 8px !important;
+}
+#tabGroupEditor_addNewTabInGroup {
+  list-style-image: url("chrome://browser/skin/new-tab.svg");
+}
+#tabGroupEditor_moveGroupToNewWindow {
+  list-style-image: url("chrome://browser/skin/window.svg");
+}
+#tabGroupEditor_shareTabGroup {
+  list-style-image: url("chrome://browser/skin/share.svg");
+}
+#tabGroupEditor_copyAllLinks {
+  list-style-image: url("chrome://global/skin/icons/edit-copy.svg");
+}
+#tabGroupEditor_createAITab {
+  list-style-image: url("chrome://global/skin/icons/highlights.svg");
+}
+#tabGroupEditor_saveAndCloseGroup {
+  list-style-image: url("chrome://browser/skin/save.svg");
+}
+#tabGroupEditor_ungroupTabs {
+  list-style-image: url("chrome://browser/skin/tabs.svg");
+}
+#tabGroupEditor_deleteGroup {
+  list-style-image: url("chrome://global/skin/icons/delete.svg");
+}
+
+/*=====================================================================
 ================== A L L   T A B S   M E N U ==========================
 ======================================================================*/
 
@@ -530,7 +568,7 @@ Targeted by: JS/tabGroupFolderToggle.uc.js and JS/tabGroupColorPicker.uc.js
 Description: The heavy tab-group folder/group styling lives in
 JS/tabGroupFolderToggle.uc.js as an injected AGENT_SHEET. This block
 only overrides the custom property values that depend on the current
-Vaporfox Boson theme so future variable definition changes are picked up
+Vaporfox theme so future variable definition changes are picked up
 without editing the embedded CSS.
 =====================================================================*/
 

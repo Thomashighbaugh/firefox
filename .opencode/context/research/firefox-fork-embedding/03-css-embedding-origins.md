@@ -76,9 +76,9 @@ later source order → wins.
 **(b) Clean — additive file + one-line import.**
 ```css
 /* browser/themes/linux/browser.css (end) */
-@import url("chrome://browser/skin/Vaporfox-theme.css");
+@import url("chrome://browser/skin/vaporfox-theme.css");
 ```
-Add `skin/Vaporfox-theme.css (Vaporfox-theme.css)` to `browser/themes/linux/jar.mn`. One file + one line
+Add `skin/vaporfox-theme.css (vaporfox-theme.css)` to `browser/themes/linux/jar.mn`. One file + one line
 = cheap upstream rebases. Do the same per-OS or put the body in a shared sheet and import per-OS.
 
 Because the theme's existing `CSS/chrome/*.css` are wrapped in

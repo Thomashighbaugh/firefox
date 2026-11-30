@@ -1,4 +1,4 @@
-# Vaporfox Boson Firefox Theme
+# Vaporfox Firefox Theme
 
 A comprehensive Firefox customization project providing a highly customized browser experience with vertical tabs, custom toolbars, and extensive UI modifications.
 

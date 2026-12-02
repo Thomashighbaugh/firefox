@@ -160,7 +160,10 @@ body {
   padding: 16px 24px 64px;
 }
 
-.panel[hidden] {
+.panel[hidden],
+/* .row and .bulkbar set their own display, which beats the UA [hidden] rule. */
+.row[hidden],
+.bulkbar[hidden] {
   display: none;
 }
 

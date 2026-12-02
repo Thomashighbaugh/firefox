@@ -176,7 +176,7 @@ tabs, with a search filter.
 
 | Preference Name | Type | Default | Description |
 |----------------|------|---------|-------------|
-| `userchrome.home.newtab.enabled` | boolean | true | Redirect `about:newtab` to the custom Home page (via `JS/homeRedirect.uc.js`). The fork will patch `AboutNewTab.sys.mjs` instead. |
+| `userchrome.home.newtab.enabled` | boolean | true | Redirect `about:newtab` to the custom Home page (via `JS/homeRedirect.uc.js`). |
 | `userchrome.home.debug` | boolean | false | Log Home / new-tab redirect decisions to the browser console |
 
 ### Wiring
@@ -375,4 +375,4 @@ non-pinned, visible tab. The menu item is registered with the native
 unknown child and the item never displays.
 
 Also requires `browser.tabs.splitView.enabled` (the native split-view feature
-flag). 2×2 grid is deferred to the fork — native split view is 2-pane.
+flag). Native split view is 2-pane, so there is no 2×2 grid.

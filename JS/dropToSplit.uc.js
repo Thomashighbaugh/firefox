@@ -23,7 +23,7 @@
 // throw and the whole menu is left unarranged. Our item is registered into the
 // layout (into the split-view item group) and the menu is re-arranged after
 // insertion.
-// 2×2 grid is deferred to the fork — native split view is 2-pane.
+// Native split view is 2-pane, so there is no 2×2 grid.
 
 (function () {
   "use strict";

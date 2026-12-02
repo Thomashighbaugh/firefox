@@ -118,7 +118,10 @@ body {
   padding: 20px 24px 64px;
 }
 
-.panel[hidden] {
+.panel[hidden],
+/* .card and .group set their own display, which beats the UA [hidden] rule. */
+.card[hidden],
+.group[hidden] {
   display: none;
 }
 

@@ -335,7 +335,7 @@ through `utils/chrome.manifest`:
 
 | Page | Files | Entry points |
 | ---- | ----- | ------------ |
-| Home / new tab | `resources/home/` | `userchrome.home.newtab.enabled`; fork patches `AboutNewTab.sys.mjs` instead. |
+| Home / new tab | `resources/home/` | `userchrome.home.newtab.enabled`. |
 | Library | `resources/library/` | `userchrome.library.page.enabled`. |
 | Logins | `resources/logins/` | `userchrome.logins.page.enabled`. |
 
@@ -350,8 +350,7 @@ are started by fx-autoconfig's module loader rather than by a UserScript header.
 `<key>` elements inserted into `mainKeyset` after startup are ignored by Firefox 161. Native keys
 (`Ctrl+T`, `Ctrl+L`, `Ctrl+Shift+H`, …) work, but bindings a script adds at runtime do not: the
 cheat-sheet's `Ctrl+Alt+K`, the QuickTabs `Ctrl+Shift+9`/`F4` pair, and the Quick Tab search
-`Ctrl+Alt+S`. Their panels and menu entries are unaffected. The fork declares these keys statically
-in `browser.xhtml`, which resolves it.
+`Ctrl+Alt+S`. Their panels and menu entries are unaffected.
 
 
 ## Development Patterns

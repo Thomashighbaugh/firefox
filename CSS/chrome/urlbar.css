@@ -116,3 +116,67 @@
     (var(--urlbar-container-height) - var(--urlbar-height)) / 2
   ) !important;
 }
+
+/* Urlbar buttons: same radius and glass as the toolbar buttons. The engine
+   rounds the page-action and go buttons with --urlbar-inner-border-radius
+   (about 12px), and the search-mode switcher is a <moz-button> whose radius
+   and fill come from its shadow part, so the ID selector that used to target
+   it matches nothing. */
+#urlbar,
+#searchbar {
+  --urlbar-inner-border-radius: var(--firefoxcss-border-radius) !important;
+}
+
+/* Outer radius: the engine derives it from the urlbar height (height / 2) and
+   feeds it to the background, focus ring and results panel. Use the same 6px
+   as the buttons. */
+:root,
+#urlbar-container,
+#urlbar,
+#searchbar {
+  --urlbar-border-radius: var(--firefoxcss-border-radius) !important;
+  --urlbarview-border-radius: var(--firefoxcss-border-radius) !important;
+  --urlbar-background-border-radius: var(--firefoxcss-border-radius) !important;
+}
+
+#urlbar .searchmode-switcher {
+  --button-border-radius: var(--firefoxcss-border-radius);
+}
+
+/* The ::part(button) glass lives in parts.css (author origin). */
+
+/* The engine pads the input container by --urlbar-input-container-padding
+   (4px) on each side, which leaves a strip of urlbar background to the left
+   of the search button. Drop the start padding so the button sits flush with
+   the urlbar's left edge and its radius continues the urlbar's. */
+#urlbar .urlbar-input-container {
+  padding-inline-start: 0 !important;
+}
+
+/* Switcher height: the same 28px box as a toolbar button (2 x inner padding +
+   icon size). The engine sizes it to --urlbar-basic-component-size (20px), so
+   the 28px icon box from buttons.css stuck out above and below it. */
+#urlbar .searchmode-switcher {
+  height: calc(
+    2 * var(--toolbarbutton-inner-padding) + var(--toolbarbutton-icon-size)
+  ) !important;
+}
+
+/* Inside the switcher's shadow root, buttons.css gives the icon its own glass
+   box (`.button-background > img`). The button already has the glass, so the
+   icon is a plain 16px glyph. The doubled class beats the :hover/:active
+   variants in buttons.css, which load later with equal specificity. */
+.button-background.labelled.labelled > img {
+  width: 16px !important;
+  height: 16px !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#urlbar .urlbar-page-action,
+#urlbar .urlbar-go-button,
+#urlbar #urlbar-revert-button-container {
+  border-radius: var(--firefoxcss-border-radius) !important;
+}

@@ -262,9 +262,20 @@ toolbar
 }
 
 #firefox-view-button {
+  padding-inline-start: 0 !important;
+  margin-inline-start: 0 !important;
   padding-right: 0px !important;
-  margin-left: 0px !important;
   margin-right: 0px !important;
+}
+
+/* Account button: the avatar is an <image#fxa-avatar-image> inside
+   .avatar-container, not a .toolbarbutton-icon, so the glass icon-box rules
+   below never reach it. Size it to the toolbar icon size. */
+#fxa-toolbar-menu-button .avatar-container,
+#fxa-toolbar-menu-button #fxa-avatar-image {
+  margin: 0 auto !important;
+  width: var(--toolbarbutton-icon-size) !important;
+  height: var(--toolbarbutton-icon-size) !important;
 }
 
 :root[privatebrowsingmode="temporary"] #PanelUI-menu-button {

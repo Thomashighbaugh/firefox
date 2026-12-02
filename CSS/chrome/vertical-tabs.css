@@ -23,11 +23,32 @@
      (24px icon + 2 x 4px padding from buttons.css) inside the badge stack,
      which Firefox 161 pads by --toolbarbutton-padding-inner. The nav-bar has
      no start padding and 2px end padding (below). */
-  #nav-bar-customization-target > .toolbarbutton-1:first-child {
+  #nav-bar-customization-target > .toolbarbutton-1:first-child:not(#firefox-view-button) {
+    /* Kill the engine's --toolbar-start-edge-padding on the first child
+       (browser-shared.css) so it doesn't add to this alignment margin.
+       #firefox-view-button is excluded: it sits at margin 0 (buttons.css). */
+    padding-inline-start: 0 !important;
     margin-inline-start: calc(
       var(--tab-margin-inline-inner) + var(--tab-collapsed-background-width) / 2 -
         var(--toolbarbutton-padding-inner) - 16px
     ) !important;
+  }
+
+  /* Firefox View has no badge-stack padding: its 32px icon box is the button
+     box, so the favicon-axis offset is margin + width/2 - 16px (= 9px here).
+     Two IDs outrank the #firefox-view-button margin reset in buttons.css. */
+  #nav-bar-customization-target > #firefox-view-button:first-child {
+    margin-inline-start: calc(
+      var(--tab-margin-inline-inner) + var(--tab-collapsed-background-width) / 2 - 16px
+    ) !important;
+  }
+
+  /* Customize mode: the engine gives every .customization-target a 100px
+     min-width (:root[customizing] .customization-target), which widens the
+     collapsed vertical strip and launcher from 50px to 100px. Keep the strip
+     as it is outside customize mode, like #sb2-main does. */
+  :root[customizing] #vertical-tabs {
+    min-width: 0 !important;
   }
 
   #PanelUI-menu-button {

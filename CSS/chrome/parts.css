@@ -1,0 +1,21 @@
+/* Author-origin sheet: VaporfoxGlue loads it with AUTHOR_SHEET, not USER_SHEET.
+   ::part() does not match from user-origin sheets, so every rule that reaches
+   into a shadow root (moz-button etc.) belongs here. Not imported by
+   userChrome.css. */
+
+/* Urlbar search-mode switcher: same radius and glass as the toolbar buttons. */
+#urlbar .searchmode-switcher::part(button) {
+  border-radius: var(--firefoxcss-border-radius) !important;
+  background-color: var(--glass-control) !important;
+  background-clip: padding-box !important;
+  border: 1px solid var(--glass-edge) !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-control-rim),
+    0 1px 2px var(--glass-contact) !important;
+}
+
+#urlbar .searchmode-switcher:hover::part(button),
+#urlbar .searchmode-switcher[open]::part(button) {
+  background-color: var(--glass-state) !important;
+  border-color: var(--glass-state-edge) !important;
+}

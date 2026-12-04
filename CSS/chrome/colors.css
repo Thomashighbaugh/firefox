@@ -158,3 +158,19 @@ window,
 
   background-image: none !important;
 }
+
+/* Nova tints the text-selection highlight with its violet accent and rounds it.
+   Back to the button radius, in a monochromatic but distinct grey that works on
+   both light and dark backgrounds (CanvasText mixed over transparent). */
+::selection,
+::-moz-selection {
+  background-color: color-mix(in srgb, CanvasText 38%, transparent) !important;
+  border-radius: var(--firefoxcss-border-radius) !important;
+}
+
+/* The Nova smartbar / multiline editor has its own selection variable (violet
+   by default); point it at the same monochrome mix. */
+.smartbar moz-multiline-editor,
+moz-multiline-editor {
+  --multiline-editor-selection-color: color-mix(in srgb, CanvasText 38%, transparent) !important;
+}
